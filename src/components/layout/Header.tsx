@@ -3,7 +3,6 @@ import Image from "next/image";
 import { getCurrentUser } from "@/lib/auth/session";
 import { isUserSubscribed } from "@/lib/subscription";
 import { Search, PenLine, LogOut, LayoutDashboard, Zap } from "lucide-react";
-import { ThemeToggle } from "./ThemeToggle";
 import { MobileNav } from "./MobileNav";
 import { DesktopNav } from "./DesktopNav";
 import type { NavLinkItem } from "./NavIcon";
@@ -66,7 +65,6 @@ export async function Header() {
             <Search className="w-[18px] h-[18px]" />
           </Link>
 
-          <ThemeToggle />
 
           <div className="hidden lg:flex items-center gap-2">
             {!isSubscribed && (

@@ -5,7 +5,6 @@ import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CopyCodeListener } from "@/components/articles/CopyCodeButton";
-import { ThemeProvider } from "@/components/layout/ThemeProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -58,38 +57,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      suppressHydrationWarning
       data-scroll-behavior="smooth"
-      className={`${geistSans.variable} ${geistMono.variable} h-full`}
+      className={`dark ${geistSans.variable} ${geistMono.variable} h-full`}
     >
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                try {
-                  var theme = localStorage.getItem('cybervault_theme');
-                  var supportDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                  if (theme === 'white' || (!theme && !supportDark)) {
-                    document.documentElement.classList.add('white', 'light');
-                  } else {
-                    document.documentElement.classList.add('dark');
-                  }
-                } catch (e) {}
-              })();
-            `,
-          }}
-        />
-      </head>
       <body className="min-h-full flex flex-col bg-[#0b121e] text-[#a4b1cd] antialiased selection:bg-[#9fef00]/25 selection:text-[#9fef00]">
-        <ThemeProvider>
-          <CopyCodeListener />
-          <Suspense fallback={<div className="h-16 border-b border-[#1f3352] bg-[#0b121e]" />}>
-            <Header />
-          </Suspense>
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </ThemeProvider>
+        <CopyCodeListener />
+        <Suspense fallback={<div className="h-16 border-b border-[#1f3352] bg-[#0b121e]" />}>
+          <Header />
+        </Suspense>
+        <main className="flex-1">{children}</main>
+        <Footer />
       </body>
     </html>
   );
