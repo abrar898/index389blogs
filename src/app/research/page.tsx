@@ -28,7 +28,7 @@ export default async function ResearchPage() {
           <Terminal className="w-4 h-4" />
           <span>CYBERVAULT LABS — ORIGINAL SECURITY RESEARCH</span>
         </div>
-        <h1 className="text-3xl font-extrabold text-slate-100 font-mono tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-100 font-mono tracking-tight">
           VULNERABILITY RESEARCH & POC ANALYSIS
         </h1>
         <p className="text-sm text-slate-400 mt-2 max-w-2xl font-sans">

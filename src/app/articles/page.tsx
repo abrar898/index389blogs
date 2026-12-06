@@ -50,7 +50,7 @@ export default async function ArticlesPage({
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       {/* Page Title */}
       <div className="border-b border-[#1f3352] pb-6 mb-8">
-        <h1 className="text-3xl font-extrabold text-slate-100 font-mono tracking-tight flex items-center gap-2">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-100 font-mono tracking-tight flex items-center gap-2">
           <span className="text-[#9fef00]">{">"}</span> CYBERSECURITY ARTICLES & RESEARCH
         </h1>
         <p className="text-sm text-slate-300 mt-2 max-w-2xl font-sans">

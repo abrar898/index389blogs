@@ -13,7 +13,7 @@ export default function AboutPage() {
           <Shield className="w-4 h-4" />
           <span>CYBERVAULT RESEARCH LAB</span>
         </div>
-        <h1 className="text-3xl font-extrabold text-slate-100 font-mono tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-100 font-mono tracking-tight">
           ABOUT THE PLATFORM
         </h1>
       </div>

@@ -54,7 +54,7 @@ export default async function KnowledgeBasePage({
             <BookOpen className="w-4 h-4" />
             <span>SECURITY KNOWLEDGE BASE & COMMAND REFERENCE</span>
           </div>
-          <h1 className="text-3xl font-extrabold text-slate-100 font-mono tracking-tight flex items-center gap-2">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-100 font-mono tracking-tight flex items-center gap-2">
             <span className="text-[#9fef00]">{">"}</span> KNOWLEDGE BASE & CHEAT SHEETS
           </h1>
           <p className="text-sm text-slate-300 mt-2 max-w-2xl font-sans">

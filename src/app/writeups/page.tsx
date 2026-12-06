@@ -54,7 +54,7 @@ export default async function WriteupsPage({
           <Flag className="w-4 h-4" />
           <span>OFFENSIVE SECURITY LAB METHODOLOGY & WRITE-UPS</span>
         </div>
-        <h1 className="text-3xl font-extrabold text-slate-100 font-mono tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-100 font-mono tracking-tight">
           LAB & CTF WALKTHROUGHS
         </h1>
         <p className="text-sm text-slate-400 mt-2 max-w-2xl font-sans">
@@ -86,9 +86,9 @@ export default async function WriteupsPage({
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex flex-wrap gap-4 items-center justify-between p-4 rounded-xl border border-[#1f3352] bg-[#111d30] text-xs font-mono shadow-lg">
+      <div className="flex flex-col lg:flex-row gap-3 lg:items-center justify-between p-3 sm:p-4 rounded-2xl border border-[#1f3352] bg-[#111d30] text-xs font-mono">
         {/* Platform filter */}
-        <div className="flex items-center gap-2">
+        <div className="scroll-row items-center">
           <span className="text-slate-400">Platform:</span>
           {["ALL", "HACKTHEBOX", "TRYHACKME", "CTF"].map((p) => {
             const isSelected = (!platform && p === "ALL") || platform?.toUpperCase() === p;
@@ -109,7 +109,7 @@ export default async function WriteupsPage({
         </div>
 
         {/* Difficulty filter */}
-        <div className="flex items-center gap-2">
+        <div className="scroll-row items-center">
           <span className="text-slate-400">Difficulty:</span>
           {["ALL", "EASY", "MEDIUM", "HARD", "INSANE"].map((d) => {
             const isSelected = (!difficulty && d === "ALL") || difficulty?.toUpperCase() === d;
@@ -133,7 +133,7 @@ export default async function WriteupsPage({
       {/* Write-ups Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {writeups.length === 0 ? (
-          <div className="col-span-2 p-8 text-center rounded-xl border border-[#1f3352] bg-[#111d30]/60 font-mono text-xs text-slate-400">
+          <div className="md:col-span-2 p-8 text-center rounded-xl border border-[#1f3352] bg-[#111d30]/60 font-mono text-xs text-slate-400">
             No lab write-ups match the selected filters.
           </div>
         ) : (

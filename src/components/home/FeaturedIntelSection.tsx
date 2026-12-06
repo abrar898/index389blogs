@@ -62,15 +62,15 @@ export function FeaturedIntelSection({
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       {/* Unified Section Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-[#1f3352] pb-3 gap-3 mb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-[var(--surface-border)] pb-4 gap-3 mb-6">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-base sm:text-lg font-bold font-mono tracking-wider text-slate-100 flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#9fef00] animate-pulse" />
-            FEATURED RESEARCH & INTEL
+          <h2 className="text-2xl font-bold tracking-tight text-[var(--foreground-bright)] flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-[#9fef00]" />
+            Featured research &amp; CVEs
           </h2>
 
           {/* Filter Tabs */}
-          <div className="flex items-center gap-1 bg-[#0b121e] p-1 rounded-lg border border-[#1f3352]">
+          <div className="scroll-row max-w-full gap-1 bg-[#0b121e] p-1 rounded-lg border border-[#1f3352]">
             <button
               type="button"
               onClick={() => setActiveTab("ALL")}

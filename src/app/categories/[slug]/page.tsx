@@ -45,7 +45,7 @@ export default async function CategoryPage({
 
       <div className="border-b border-[#1f3352] pb-6">
         <span className="text-xs font-mono text-[#9fef00] uppercase font-bold">CATEGORY CLASSIFICATION</span>
-        <h1 className="text-3xl font-extrabold text-slate-100 font-mono tracking-tight mt-1">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-100 font-mono tracking-tight mt-1">
           {category.name}
         </h1>
         {category.description && (

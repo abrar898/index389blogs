@@ -89,7 +89,7 @@ export default async function AdminDashboardPage() {
             <Shield className="w-4 h-4" />
             <span>PRIMARY MANAGEMENT NODE</span>
           </div>
-          <h1 className="text-3xl font-extrabold font-mono text-slate-100 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold font-mono text-slate-100 tracking-tight">
             PLATFORM ADMINISTRATION
           </h1>
           <p className="text-xs text-slate-400 font-mono mt-1">

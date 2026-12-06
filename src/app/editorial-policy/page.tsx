@@ -9,7 +9,7 @@ export default function EditorialPolicyPage() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8 font-sans">
       <div className="border-b border-zinc-800 pb-6">
-        <h1 className="text-3xl font-extrabold text-zinc-100 font-mono tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-100 font-mono tracking-tight">
           EDITORIAL POLICY & ACCURACY STANDARDS
         </h1>
         <p className="text-xs text-zinc-400 font-mono mt-1">

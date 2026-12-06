@@ -44,7 +44,7 @@ export default async function ArticlePrintPage({
         <div className="text-xs font-mono text-zinc-500 uppercase tracking-widest mb-2">
           CyberVault Security Research Publication
         </div>
-        <h1 className="text-3xl font-extrabold text-zinc-950 mb-2 leading-tight">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-950 mb-2 leading-tight">
           {article.title}
         </h1>
         {article.subtitle && (

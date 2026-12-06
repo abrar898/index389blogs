@@ -1,25 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
-import {
-  Menu,
-  X,
-  Shield,
-  Search,
-  PenLine,
-  User,
-  LogOut,
-  LayoutDashboard,
-  BookOpen,
-  CheckSquare,
-  Folder,
-  Terminal,
-  Zap,
-  Users,
-  FileText,
-} from "lucide-react";
-import { ThemeToggle } from "./ThemeToggle";
+import { usePathname } from "next/navigation";
+import { Menu, X, Search, PenLine, User, LogOut, LayoutDashboard, Zap } from "lucide-react";
+import { NavIcon, isActivePath, type NavLinkItem } from "./NavIcon";
 
 interface MobileNavProps {
   user: {
@@ -29,171 +15,174 @@ interface MobileNavProps {
     role: string;
   } | null;
   isSubscribed?: boolean;
-  navLinks: {
-    label: string;
-    href: string;
-    iconName?: string;
-  }[];
-}
-
-function renderMobileNavIcon(iconName?: string) {
-  switch (iconName) {
-    case "articles":
-      return <FileText className="w-3.5 h-3.5 text-[var(--htb-green)] group-hover:text-white flex-shrink-0 transition-colors" />;
-    case "research":
-      return <CheckSquare className="w-3.5 h-3.5 text-[var(--htb-green)] group-hover:text-white flex-shrink-0 transition-colors" />;
-    case "vulnerabilities":
-      return <Folder className="w-3.5 h-3.5 text-[var(--htb-green)] group-hover:text-white flex-shrink-0 transition-colors" />;
-    case "writeups":
-      return <Shield className="w-3.5 h-3.5 text-[var(--htb-green)] group-hover:text-white flex-shrink-0 transition-colors" />;
-    case "knowledge":
-      return <BookOpen className="w-3.5 h-3.5 text-[var(--htb-green)] group-hover:text-white flex-shrink-0 transition-colors" />;
-    case "community":
-      return <Users className="w-3.5 h-3.5 text-[var(--htb-green)] group-hover:text-white flex-shrink-0 transition-colors" />;
-    case "pricing":
-      return <Zap className="w-3.5 h-3.5 text-[var(--htb-green)] group-hover:text-white flex-shrink-0 transition-colors" />;
-    case "cheatsheets":
-      return <Terminal className="w-3.5 h-3.5 text-[var(--htb-green)] group-hover:text-white flex-shrink-0 transition-colors" />;
-    default:
-      return null;
-  }
+  navLinks: NavLinkItem[];
 }
 
 export function MobileNav({ user, isSubscribed, navLinks }: MobileNavProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const pathname = usePathname();
+  // true on the client, false during SSR — lets us portal the drawer to <body>
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
+
+  // Close on navigation
+  const [lastPath, setLastPath] = useState(pathname);
+  if (pathname !== lastPath) {
+    setLastPath(pathname);
+    setIsOpen(false);
+  }
+
+  // Lock body scroll + close on Escape while open
+  useEffect(() => {
+    if (!isOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [isOpen]);
+
+  const close = () => setIsOpen(false);
+  const canWrite = user && ["ADMIN", "EDITOR", "AUTHOR"].includes(user.role);
 
   return (
-    <div className="flex lg:hidden items-center gap-2">
-      {/* Theme Toggle */}
-      <ThemeToggle />
-
-      {/* Hamburger Toggle Button */}
+    <>
       <button
         type="button"
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => setIsOpen((v) => !v)}
         aria-label="Toggle navigation menu"
         aria-expanded={isOpen}
-        className="p-2 rounded-lg border border-[#1f3352] bg-[#14233c] text-[var(--htb-green)] hover:border-[var(--htb-green)]/60 transition-colors shadow-sm"
+        aria-controls="mobile-drawer"
+        className="header-icon-btn"
       >
-        {isOpen ? <X className="w-5 h-5 text-[#ff3366]" /> : <Menu className="w-5 h-5" />}
+        {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
       </button>
 
-      {/* Mobile Menu Dropdown */}
-      {isOpen && (
-        <div className="fixed inset-x-0 top-16 z-50 p-4 border-b border-[#1f3352] bg-[#0b121e]/98 backdrop-blur-xl shadow-2xl transition-all animate-in slide-in-from-top-2">
-          <div className="flex flex-col space-y-3">
-            {/* Search Input Link */}
-            <Link
-              href="/search"
-              onClick={() => setIsOpen(false)}
-              className="flex items-center gap-2.5 px-3.5 py-2 rounded-lg bg-[#14233c] border border-[#1f3352] text-xs text-slate-200 hover:text-[var(--htb-green)] font-mono"
-            >
-              <Search className="w-4 h-4 text-[var(--htb-green)]" />
-              <span>Search research & CVEs...</span>
-            </Link>
+      {mounted &&
+        createPortal(
+          <>
+      {/* Backdrop */}
+      <div
+        aria-hidden
+        onClick={close}
+        className={`mobile-drawer-backdrop ${isOpen ? "is-open" : ""}`}
+      />
 
-            {/* Navigation Links with Icons & Neon Green Styling */}
-            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#1f3352]">
-              {navLinks.map((link) => (
+      {/* Drawer */}
+      <aside
+        id="mobile-drawer"
+        aria-label="Site navigation"
+        aria-hidden={!isOpen}
+        inert={!isOpen}
+        className={`mobile-drawer ${isOpen ? "is-open" : ""}`}
+      >
+        <div className="flex items-center justify-between px-5 h-16 border-b border-white/10 flex-shrink-0">
+          <span className="font-semibold text-white tracking-tight">
+            Index <span className="text-[var(--htb-green)]">389</span>
+          </span>
+          <button type="button" onClick={close} aria-label="Close menu" className="header-icon-btn">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-5 space-y-6">
+          <Link href="/search" onClick={close} className="header-search w-full">
+            <Search className="w-4 h-4 text-[var(--htb-green)]" />
+            <span>Search articles, CVEs, write-ups…</span>
+          </Link>
+
+          <nav aria-label="Mobile primary" className="space-y-1">
+            {navLinks.map((link) => {
+              const active = isActivePath(pathname, link.href);
+              return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  onClick={() => setIsOpen(false)}
-                  className="flex items-center gap-2 px-3 py-2.5 rounded-lg text-xs font-mono font-bold uppercase tracking-wider text-[var(--htb-green)] hover:text-white bg-[#14233c] border border-[#1f3352] hover:border-[var(--htb-green)]/50 transition-colors group"
+                  onClick={close}
+                  aria-current={active ? "page" : undefined}
+                  className={`drawer-link ${active ? "is-active" : ""}`}
                 >
-                  {renderMobileNavIcon(link.iconName)}
-                  <span className="truncate">{link.label}</span>
+                  <span className="nav-menu-icon">
+                    <NavIcon name={link.iconName} />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[15px] font-medium">{link.label}</span>
+                    {link.description && (
+                      <span className="block text-xs drawer-muted truncate">{link.description}</span>
+                    )}
+                  </span>
                 </Link>
-              ))}
-            </div>
+              );
+            })}
+          </nav>
 
-            {/* User or Auth Links */}
-            <div className="pt-2 border-t border-[#1f3352]">
-              {user ? (
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-[#14233c] border border-[#1f3352]">
-                    <div className="flex items-center gap-2">
-                      <User className="w-4 h-4 text-[var(--htb-green)]" />
-                      <span className="text-xs font-mono font-semibold text-slate-200">
-                        {user.name}
-                      </span>
-                    </div>
-                    {isSubscribed ? (
-                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-mono bg-[#e8fff0] dark:bg-[#9fef00]/15 text-[#3b6b00] dark:text-[#9fef00] border border-[var(--htb-green)] uppercase font-bold">
-                        ⚡ PRO
-                      </span>
-                    ) : (
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-[#0b121e] text-[var(--htb-green)] border border-[#1f3352] uppercase font-bold">
-                        {user.role}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    {["ADMIN", "EDITOR", "AUTHOR"].includes(user.role) && (
-                      <Link
-                        href="/dashboard/articles/new"
-                        onClick={() => setIsOpen(false)}
-                        className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[var(--htb-green)] text-[#0b121e] font-bold text-xs font-mono shadow-sm uppercase tracking-wider"
-                      >
-                        <PenLine className="w-3.5 h-3.5" />
-                        <span>Write</span>
-                      </Link>
-                    )}
-
-                    {user.role === "ADMIN" && (
-                      <Link
-                        href="/admin"
-                        onClick={() => setIsOpen(false)}
-                        className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#14233c] border border-[#1f3352] text-xs font-mono text-slate-200 hover:text-white"
-                      >
-                        <LayoutDashboard className="w-3.5 h-3.5 text-[var(--htb-green)]" />
-                        <span>Admin</span>
-                      </Link>
-                    )}
-
-                    <Link
-                      href="/profile"
-                      onClick={() => setIsOpen(false)}
-                      className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#14233c] border border-[#1f3352] text-xs font-mono text-slate-200 hover:text-white"
-                    >
-                      <User className="w-3.5 h-3.5 text-[#2de2e6]" />
-                      <span>Profile</span>
-                    </Link>
-
-                    <form action="/api/auth/logout" method="POST" className="w-full">
-                      <button
-                        type="submit"
-                        className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-red-900/20 border border-red-500/30 text-[#ff3366] text-xs font-mono hover:bg-red-900/40"
-                      >
-                        <LogOut className="w-3.5 h-3.5" />
-                        <span>Sign Out</span>
-                      </button>
-                    </form>
-                  </div>
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 gap-2">
-                  <Link
-                    href="/login"
-                    onClick={() => setIsOpen(false)}
-                    className="flex items-center justify-center py-2 px-3 rounded-lg border border-[#1f3352] bg-[#14233c] text-xs font-mono font-bold text-slate-200 hover:text-[var(--htb-green)] uppercase tracking-wider"
-                  >
-                    Sign In
-                  </Link>
-                  <Link
-                    href="/register"
-                    onClick={() => setIsOpen(false)}
-                    className="flex items-center justify-center py-2 px-3 rounded-lg bg-[var(--htb-green)] text-[#0b121e] text-xs font-mono font-bold hover:opacity-90 shadow-sm uppercase tracking-wider"
-                  >
-                    Register
-                  </Link>
-                </div>
-              )}
-            </div>
-          </div>
+          {!isSubscribed && (
+            <Link href="/subscribe" onClick={close} className="drawer-pro-card">
+              <Zap className="w-5 h-5 fill-current flex-shrink-0" />
+              <span>
+                <span className="block font-semibold text-white">Upgrade to Pro</span>
+                <span className="block text-xs drawer-muted">Unlock private write-ups and research.</span>
+              </span>
+            </Link>
+          )}
         </div>
-      )}
-    </div>
+
+        <div className="border-t border-white/10 p-4 flex-shrink-0" style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}>
+          {user ? (
+            <div className="space-y-3">
+              <Link href="/profile" onClick={close} className="flex items-center gap-3 min-w-0">
+                <span className="w-9 h-9 rounded-full bg-[var(--htb-green)]/15 text-[var(--htb-green)] flex items-center justify-center font-semibold flex-shrink-0">
+                  {user.name.charAt(0).toUpperCase()}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-medium text-white truncate">{user.name}</span>
+                  <span className="block text-xs drawer-muted">{isSubscribed ? "Pro member" : user.role.toLowerCase()}</span>
+                </span>
+              </Link>
+              <div className="grid grid-cols-2 gap-2">
+                {canWrite && (
+                  <Link href="/dashboard/articles/new" onClick={close} className="btn-primary justify-center">
+                    <PenLine className="w-4 h-4" /> Write
+                  </Link>
+                )}
+                {user.role === "ADMIN" && (
+                  <Link href="/admin" onClick={close} className="btn-ghost-dark justify-center">
+                    <LayoutDashboard className="w-4 h-4" /> Admin
+                  </Link>
+                )}
+                <Link href="/profile" onClick={close} className="btn-ghost-dark justify-center">
+                  <User className="w-4 h-4" /> Profile
+                </Link>
+                <form action="/api/auth/logout" method="POST">
+                  <button type="submit" className="btn-ghost-dark w-full justify-center text-[#ff6b8a]">
+                    <LogOut className="w-4 h-4" /> Sign out
+                  </button>
+                </form>
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-2">
+              <Link href="/login" onClick={close} className="btn-ghost-dark justify-center">
+                Sign in
+              </Link>
+              <Link href="/register" onClick={close} className="btn-primary justify-center">
+                Create account
+              </Link>
+            </div>
+          )}
+        </div>
+      </aside>
+          </>,
+          document.body
+        )}
+    </>
   );
 }
