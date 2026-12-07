@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/session";
 import { parseMarkdown } from "@/lib/markdown/renderer";
+import { prepareDoc } from "@/lib/markdown/doc";
 import { Flag, Layers } from "lucide-react";
 import { ReadingLayout, DocSidebar, DocBreadcrumb, DocMeta, formatDate, type NavGroup } from "@/components/reading/ReadingLayout";
 import { OnThisPage, OnThisPageMobile } from "@/components/reading/OnThisPage";
@@ -88,7 +89,8 @@ export default async function WriteUpDetailPage({
     }
   }
 
-  const { html, toc } = parseMarkdown(writeup.content);
+  const parsed = parseMarkdown(writeup.content);
+  const { html, toc } = prepareDoc(parsed.html, parsed.toc, writeup.title);
 
   // Fetch likes count and if current user has liked
   const initialLikesCount = await db.bookmark.count({

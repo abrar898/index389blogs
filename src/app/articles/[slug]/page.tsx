@@ -4,6 +4,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/session";
 import { parseMarkdown } from "@/lib/markdown/renderer";
+import { prepareDoc } from "@/lib/markdown/doc";
 import { canEditArticle } from "@/lib/permissions/rbac";
 import { isUserSubscribed } from "@/lib/subscription";
 import { PrivateAccessGate } from "@/components/articles/PrivateAccessGate";
@@ -102,7 +103,9 @@ export default async function ArticleDetailPage({
     }
   }
 
-  const { html, toc, readingTimeMinutes } = parseMarkdown(article.content);
+  const parsed = parseMarkdown(article.content);
+  const { readingTimeMinutes } = parsed;
+  const { html, toc } = prepareDoc(parsed.html, parsed.toc, article.title);
 
   const listable = {
     status: "PUBLISHED",
