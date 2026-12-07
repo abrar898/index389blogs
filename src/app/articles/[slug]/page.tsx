@@ -8,21 +8,11 @@ import { canEditArticle } from "@/lib/permissions/rbac";
 import { isUserSubscribed } from "@/lib/subscription";
 import { PrivateAccessGate } from "@/components/articles/PrivateAccessGate";
 import { BookmarkButton } from "@/components/articles/BookmarkButton";
-import {
-  Clock,
-  Calendar,
-  User,
-  ArrowLeft,
-  FileDown,
-  Printer,
-  Edit,
-  Tag,
-  Share2,
-  ExternalLink,
-  GitBranch,
-  Globe,
-  MessageSquare,
-} from "lucide-react";
+import { isUsefulTag } from "@/lib/tags";
+import { ReadingLayout, DocSidebar, DocBreadcrumb, DocMeta, formatDate, type NavGroup } from "@/components/reading/ReadingLayout";
+import { OnThisPage, OnThisPageMobile } from "@/components/reading/OnThisPage";
+import { ShareCard, HelpfulCard } from "@/components/reading/ShareAndFeedback";
+import { FileDown, FileText, Printer, Edit, Tag, GitBranch, Globe, MessageSquare, Layers, Lock } from "lucide-react";
 
 export async function generateMetadata({
   params,
@@ -114,281 +104,241 @@ export default async function ArticleDetailPage({
 
   const { html, toc, readingTimeMinutes } = parseMarkdown(article.content);
 
-  const relatedArticles = article.categoryId
-    ? await db.article.findMany({
-        where: {
-          categoryId: article.categoryId,
-          id: { not: article.id },
-          status: "PUBLISHED",
-          visibility: "PUBLIC",
-        },
-        take: 3,
-        select: { id: true, title: true, slug: true, readingTimeMinutes: true },
-      })
-    : [];
+  const listable = {
+    status: "PUBLISHED",
+    visibility: { in: ["PUBLIC", "PRIVATE"] },
+  };
 
+  const [categories, siblings] = await Promise.all([
+    db.category.findMany({
+      orderBy: { name: "asc" },
+      include: { _count: { select: { articles: { where: listable } } } },
+    }),
+    article.categoryId
+      ? db.article.findMany({
+          where: { ...listable, categoryId: article.categoryId },
+          orderBy: { publishedAt: "desc" },
+          take: 12,
+          select: { id: true, title: true, slug: true, readingTimeMinutes: true },
+        })
+      : Promise.resolve([]),
+  ]);
+
+  const usedCategories = categories.filter((c) => c._count.articles > 0);
+  const related = siblings.filter((s) => s.id !== article.id).slice(0, 3);
   const userCanEdit = canEditArticle(currentUser, article.authorId);
+  const path = `/articles/${article.slug}`;
+  const minutes = article.readingTimeMinutes || readingTimeMinutes;
+  const tags = article.tags.filter((t) => isUsefulTag(t.tag.slug));
+
+  const navGroups: NavGroup[] = [
+    {
+      title: "Categories",
+      icon: <Layers className="w-4 h-4" />,
+      count: usedCategories.length,
+      items: usedCategories.map((c) => ({
+        label: c.name,
+        href: `/articles?category=${c.slug}`,
+        active: c.id === article.categoryId,
+        hint: String(c._count.articles),
+      })),
+      more: { label: "Browse all articles", href: "/articles" },
+    },
+  ];
+  if (article.category && siblings.length > 1) {
+    navGroups.push({
+      title: article.category.name,
+      icon: <FileText className="w-4 h-4" />,
+      count: article.category ? usedCategories.find((c) => c.id === article.categoryId)?._count.articles : undefined,
+      items: siblings.map((s) => ({
+        label: s.title,
+        href: `/articles/${s.slug}`,
+        active: s.id === article.id,
+        hint: `${s.readingTimeMinutes}m`,
+      })),
+      more: { label: "View all", href: `/articles?category=${article.category.slug}` },
+    });
+  }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      {/* Back button & Admin Actions */}
-      <div className="flex items-center justify-between pb-6 mb-8 border-b border-[#1f3352]">
-        <Link
-          href="/articles"
-          className="inline-flex items-center gap-2 text-xs font-mono text-slate-300 hover:text-[#9fef00] transition-colors"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" /> Back to Articles
-        </Link>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Save / Share */}
-          <BookmarkButton slug={article.slug} title={article.title} />
-
-          {/* DOCX Export */}
-          <a
-            href={`/api/export/docx?slug=${article.slug}`}
-            download
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#111d30] border border-[#1f3352] hover:border-[#9fef00]/60 text-xs text-slate-200 font-mono transition-colors"
-            title="Download Word Document"
-          >
-            <FileDown className="w-3.5 h-3.5 text-[#9fef00]" />
-            <span className="hidden sm:inline">Export DOCX</span>
-          </a>
-
-          {/* Print / PDF view */}
-          <Link
-            href={`/articles/${article.slug}/print`}
-            target="_blank"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#111d30] border border-[#1f3352] hover:border-[#9fef00]/60 text-xs text-slate-200 font-mono transition-colors"
-            title="Print-friendly PDF format"
-          >
-            <Printer className="w-3.5 h-3.5 text-[#2de2e6]" />
-            <span className="hidden sm:inline">PDF / Print</span>
-          </Link>
-
-          {/* Edit button */}
-          {userCanEdit && (
-            <Link
-              href={`/dashboard/articles/${article.id}/edit`}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#9fef00] text-[#0b121e] hover:bg-[#b4fa1f] text-xs font-mono font-bold transition-colors shadow-[0_0_12px_rgba(159,239,0,0.25)]"
-            >
-              <Edit className="w-3.5 h-3.5" />
-              <span>Edit</span>
-            </Link>
-          )}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-12">
-        {/* Main Article Body (3 cols) */}
-        <div className="lg:col-span-3 space-y-8">
-          {/* Header Metadata */}
-          <header className="space-y-4">
-            <div className="flex flex-wrap items-center gap-2">
-              {article.category && (
-                <span className="px-2.5 py-0.5 rounded text-xs font-mono uppercase bg-[#14233c] border border-[#9fef00]/30 text-[#9fef00] font-bold">
-                  {article.category.name}
-                </span>
-              )}
-              <span className="text-xs text-slate-400 font-mono flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5 text-[#9fef00]" /> {article.readingTimeMinutes || readingTimeMinutes} min read
-              </span>
-              <span className="text-xs text-slate-400 font-mono flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5" />
-                {article.publishedAt ? new Date(article.publishedAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : "Unpublished"}
-              </span>
-            </div>
-
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-100 tracking-tight leading-tight font-mono">
-              {article.title}
-            </h1>
-
-            {article.subtitle && (
-              <p className="text-base text-slate-300 leading-relaxed font-sans">
-                {article.subtitle}
-              </p>
-            )}
-
-            {/* Author bar */}
-            <div className="flex items-center gap-3 pt-3 border-t border-[#1f3352]">
-              <div className="w-9 h-9 rounded-full bg-[#111d30] border border-[#1f3352] flex items-center justify-center font-mono font-bold text-[#9fef00] text-sm">
-                {article.author.name.charAt(0)}
-              </div>
-              <div>
-                <p className="text-xs font-bold text-slate-200 font-mono">{article.author.name}</p>
-                <p className="text-[11px] text-slate-400 font-mono">{article.author.role}</p>
-              </div>
-            </div>
-          </header>
-
-          {/* Rendered HTML */}
-          <div
-            className="article-prose border-t border-[#1f3352] pt-6"
-            dangerouslySetInnerHTML={{ __html: html }}
+    <ReadingLayout
+      left={<DocSidebar groups={navGroups} />}
+      right={
+        <>
+          <OnThisPage toc={toc} />
+          <ShareCard path={path} title={article.title} />
+          <HelpfulCard id={`article:${article.slug}`} />
+        </>
+      }
+    >
+      <article className="space-y-6">
+        <header className="space-y-5">
+          <DocBreadcrumb
+            crumbs={[
+              { label: "Articles", href: "/articles" },
+              ...(article.category ? [{ label: article.category.name, href: `/articles?category=${article.category.slug}` }] : []),
+              { label: article.title },
+            ]}
           />
 
-          {/* Tags */}
-          <div className="pt-8 border-t border-[#1f3352] flex flex-wrap items-center gap-2">
-            <span className="text-xs font-mono text-slate-400 mr-2 flex items-center gap-1">
-              <Tag className="w-3.5 h-3.5 text-[#9fef00]" /> TAGS:
-            </span>
-            {article.tags.map((t) => (
+          <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-tight leading-[1.12] text-[#9fef00]">
+            {article.title}
+          </h1>
+
+          {article.subtitle && <p className="text-base sm:text-lg text-slate-300 leading-relaxed">{article.subtitle}</p>}
+
+          <DocMeta
+            items={[
+              `${minutes} min read`,
+              article.publishedAt ? `Published ${formatDate(article.publishedAt)}` : "Unpublished",
+              article.updatedAt &&
+                (!article.publishedAt || formatDate(article.updatedAt) !== formatDate(article.publishedAt)) &&
+                `Last updated ${formatDate(article.updatedAt)}`,
+              `By ${article.author.name}`,
+            ]}
+          />
+
+          <div className="flex flex-wrap items-center gap-2 pb-5 border-b border-[#1f3352]">
+            {article.visibility === "PRIVATE" && (
+              <span className="inline-flex items-center gap-1 h-[2.1rem] px-2.5 rounded-lg border border-amber-400/40 bg-amber-400/10 text-amber-300 text-xs font-semibold">
+                <Lock className="w-3.5 h-3.5" /> Pro
+              </span>
+            )}
+            <BookmarkButton slug={article.slug} title={article.title} />
+            <a href={`/api/export/docx?slug=${article.slug}`} download className="doc-action" title="Download Word document">
+              <FileDown className="w-3.5 h-3.5 text-[#9fef00]" /> DOCX
+            </a>
+            <Link href={`${path}/print`} target="_blank" className="doc-action" title="Print-friendly PDF view">
+              <Printer className="w-3.5 h-3.5 text-[#2de2e6]" /> PDF / Print
+            </Link>
+            {userCanEdit && (
+              <Link href={`/dashboard/articles/${article.id}/edit`} className="btn-primary h-[2.1rem] text-[0.8rem]">
+                <Edit className="w-3.5 h-3.5" /> Edit
+              </Link>
+            )}
+          </div>
+        </header>
+
+        <OnThisPageMobile toc={toc} />
+
+        <div className="article-prose" dangerouslySetInnerHTML={{ __html: html }} />
+
+        {tags.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 pt-6 border-t border-[#1f3352]">
+            <Tag className="w-4 h-4 text-[#9fef00]" />
+            {tags.map((t) => (
               <Link
                 key={t.tag.id}
                 href={`/articles?tag=${t.tag.slug}`}
-                className="px-2.5 py-1 rounded bg-[#111d30] border border-[#1f3352] hover:border-[#9fef00]/60 text-xs font-mono text-slate-300 hover:text-[#9fef00] transition-colors"
+                className="px-2.5 py-1 rounded-md border border-white/10 bg-white/[0.03] text-xs text-slate-300 hover:text-[#9fef00] hover:border-[#9fef00]/40"
               >
-                #{t.tag.name}
+                #{t.tag.slug}
               </Link>
             ))}
           </div>
+        )}
 
-          {/* Comments Section */}
-          <section className="pt-10 border-t border-[#1f3352] space-y-6">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold font-mono text-slate-100 flex items-center gap-2">
-                <MessageSquare className="w-4 h-4 text-[#9fef00]" />
-                PEER REVIEW & COMMENTS ({article.comments.length})
-              </h3>
-            </div>
-
-            {/* Post comment form */}
-            {currentUser ? (
-              <form action="/api/comments" method="POST" className="space-y-3 p-4 rounded-xl border border-[#1f3352] bg-[#111d30]">
-                <input type="hidden" name="articleId" value={article.id} />
-                <label className="block text-xs font-mono text-slate-300">
-                  Comment as <span className="text-[#9fef00] font-bold">{currentUser.name}</span>:
-                </label>
-                <textarea
-                  name="content"
-                  required
-                  rows={3}
-                  placeholder="Contribute technical feedback, verification notes, or questions..."
-                  className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-[#1f3352] text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-[#9fef00] font-mono"
-                ></textarea>
-                <button
-                  type="submit"
-                  className="px-4 py-1.5 rounded bg-[#9fef00] hover:bg-[#b4fa1f] text-[#0b121e] text-xs font-bold font-mono transition-colors shadow-[0_0_12px_rgba(159,239,0,0.25)]"
-                >
-                  Post Comment
-                </button>
-              </form>
-            ) : (
-              <div className="p-4 rounded-lg border border-[#1f3352] bg-[#111d30] text-xs text-slate-300 font-mono flex items-center justify-between">
-                <span>Sign in to participate in the peer review discussion.</span>
-                <Link href="/login" className="px-3 py-1 rounded bg-[#14233c] hover:bg-[#1f3352] text-[#9fef00] border border-[#1f3352]">
-                  Sign In
-                </Link>
+        {/* Author */}
+        <section className="flex items-start gap-4 p-5 rounded-2xl border border-[#1f3352] bg-[#0f1a2b]">
+          <span className="flex-shrink-0 w-11 h-11 rounded-full bg-[#9fef00]/10 border border-[#9fef00]/30 text-[#9fef00] flex items-center justify-center font-bold">
+            {article.author.name.charAt(0).toUpperCase()}
+          </span>
+          <div className="min-w-0 space-y-1">
+            <p className="text-xs uppercase tracking-wide text-slate-500">Written by</p>
+            <p className="font-semibold text-white">{article.author.name}</p>
+            {article.author.bio && <p className="text-sm text-slate-400 leading-relaxed">{article.author.bio}</p>}
+            {article.author.profile && (article.author.profile.website || article.author.profile.github) && (
+              <div className="flex items-center gap-3 pt-1 text-slate-400">
+                {article.author.profile.website && (
+                  <a href={article.author.profile.website} target="_blank" rel="noopener noreferrer" className="hover:text-[#9fef00]" title="Website">
+                    <Globe className="w-4 h-4" />
+                  </a>
+                )}
+                {article.author.profile.github && (
+                  <a href={article.author.profile.github} target="_blank" rel="noopener noreferrer" className="hover:text-[#9fef00]" title="GitHub">
+                    <GitBranch className="w-4 h-4" />
+                  </a>
+                )}
               </div>
             )}
+          </div>
+        </section>
 
-            {/* Comments List */}
-            <div className="space-y-4">
-              {article.comments.length === 0 ? (
-                <p className="text-xs text-slate-400 font-mono">No comments posted yet. Be the first to review this research.</p>
-              ) : (
-                article.comments.map((comment) => (
-                  <div key={comment.id} className="p-4 rounded-lg border border-[#1f3352] bg-[#111d30] space-y-2">
-                    <div className="flex items-center justify-between text-xs text-slate-400 font-mono">
-                      <span className="font-bold text-[#9fef00]">{comment.author.name}</span>
-                      <span className="text-slate-500">{new Date(comment.createdAt).toLocaleDateString()}</span>
-                    </div>
-                    <p className="text-xs text-slate-200 leading-relaxed font-sans">{comment.content}</p>
-                  </div>
-                ))
-              )}
+        {/* Phone / tablet: rails move below the article */}
+        <div className="lg:hidden grid sm:grid-cols-2 gap-4">
+          <ShareCard path={path} title={article.title} />
+          <HelpfulCard id={`article:${article.slug}`} />
+        </div>
+
+        {related.length > 0 && (
+          <section className="xl:hidden space-y-3">
+            <h2 className="text-sm font-bold uppercase tracking-wide text-[#9fef00]">More in {article.category?.name}</h2>
+            <div className="grid sm:grid-cols-3 gap-3">
+              {related.map((r) => (
+                <Link
+                  key={r.id}
+                  href={`/articles/${r.slug}`}
+                  className="p-4 rounded-xl border border-[#1f3352] bg-[#0f1a2b] hover:border-[#9fef00]/45 transition-colors"
+                >
+                  <span className="block text-sm font-semibold text-white line-clamp-2">{r.title}</span>
+                  <span className="block mt-1 text-xs text-slate-500">{r.readingTimeMinutes} min read</span>
+                </Link>
+              ))}
             </div>
           </section>
-        </div>
+        )}
 
-        {/* Right Sticky Sidebar (1 col) */}
-        <div className="space-y-8">
-          {/* Table of Contents */}
-          {toc.length > 0 && (
-            <div className="sticky top-24 p-5 rounded-xl border border-[#1f3352] bg-[#111d30] space-y-3">
-              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#9fef00]">
-                Table of Contents
-              </h3>
-              <nav className="space-y-1.5 max-h-[60vh] overflow-y-auto pr-2">
-                {toc.map((item) => (
-                  <a
-                    key={item.id}
-                    href={`#${item.id}`}
-                    className={`block text-xs text-slate-400 hover:text-[#9fef00] transition-colors font-mono ${
-                      item.level === 3 ? "pl-3 text-slate-500" : ""
-                    }`}
-                  >
-                    {item.text}
-                  </a>
-                ))}
-              </nav>
+        {/* Comments */}
+        <section className="pt-8 border-t border-[#1f3352] space-y-5">
+          <h2 className="text-lg font-bold text-white flex items-center gap-2">
+            <MessageSquare className="w-4 h-4 text-[#9fef00]" />
+            Comments <span className="text-slate-500 font-normal">({article.comments.length})</span>
+          </h2>
+
+          {currentUser ? (
+            <form action="/api/comments" method="POST" className="space-y-3">
+              <input type="hidden" name="articleId" value={article.id} />
+              <label htmlFor="comment-content" className="block text-sm text-slate-400">
+                Comment as <span className="text-[#9fef00] font-semibold">{currentUser.name}</span>
+              </label>
+              <textarea
+                id="comment-content"
+                name="content"
+                required
+                rows={3}
+                placeholder="Share technical feedback, verification notes or questions…"
+                className="filter-field h-auto py-2.5"
+              />
+              <button type="submit" className="btn-primary">
+                Post comment
+              </button>
+            </form>
+          ) : (
+            <div className="p-4 rounded-xl border border-[#1f3352] bg-[#0f1a2b] text-sm text-slate-300 flex flex-wrap items-center justify-between gap-3">
+              <span>Sign in to join the discussion.</span>
+              <Link href="/login" className="btn-ghost-dark">
+                Sign in
+              </Link>
             </div>
           )}
 
-          {/* Author Card */}
-          <div className="p-5 rounded-xl border border-[#1f3352] bg-[#111d30] space-y-3">
-            <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#9fef00]">
-              About the Researcher
-            </h3>
-            <div className="space-y-2">
-              <p className="text-xs font-bold text-slate-100 font-mono">{article.author.name}</p>
-              {article.author.bio && (
-                <p className="text-xs text-slate-300 leading-relaxed font-sans">{article.author.bio}</p>
-              )}
-              {article.author.profile && (
-                <div className="flex items-center gap-3 pt-2 text-slate-400">
-                  {article.author.profile.website && (
-                    <a
-                      href={article.author.profile.website}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hover:text-[#9fef00] transition-colors"
-                      title="Website"
-                    >
-                      <Globe className="w-4 h-4" />
-                    </a>
-                  )}
-                  {article.author.profile.github && (
-                    <a
-                      href={article.author.profile.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hover:text-[#9fef00] transition-colors"
-                      title="GitHub"
-                    >
-                      <GitBranch className="w-4 h-4" />
-                    </a>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Related Articles */}
-          {relatedArticles.length > 0 && (
-            <div className="p-5 rounded-xl border border-[#1f3352] bg-[#111d30] space-y-3">
-              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#9fef00]">
-                Related Research
-              </h3>
-              <div className="space-y-3">
-                {relatedArticles.map((rel) => (
-                  <div key={rel.id} className="space-y-1">
-                    <Link
-                      href={`/articles/${rel.slug}`}
-                      className="text-xs font-bold text-slate-200 hover:text-[#9fef00] transition-colors line-clamp-2 font-mono"
-                    >
-                      {rel.title}
-                    </Link>
-                    <span className="text-[10px] text-slate-400 font-mono block">
-                      {rel.readingTimeMinutes} min read
-                    </span>
+          <div className="space-y-3">
+            {article.comments.length === 0 ? (
+              <p className="text-sm text-slate-500">No comments yet. Be the first to review this research.</p>
+            ) : (
+              article.comments.map((comment) => (
+                <div key={comment.id} className="p-4 rounded-xl border border-[#1f3352] bg-[#0f1a2b] space-y-1.5">
+                  <div className="flex items-center justify-between gap-3 text-xs">
+                    <span className="font-semibold text-[#9fef00]">{comment.author.name}</span>
+                    <span className="text-slate-500">{formatDate(comment.createdAt)}</span>
                   </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+                  <p className="text-sm text-slate-300 leading-relaxed">{comment.content}</p>
+                </div>
+              ))
+            )}
+          </div>
+        </section>
+      </article>
+    </ReadingLayout>
   );
 }

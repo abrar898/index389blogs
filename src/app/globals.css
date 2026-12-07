@@ -932,3 +932,30 @@ main pre {
     background-color: #0b121e;
   }
 }
+
+/* ---------- Reading layout ---------- */
+@layer components {
+  .doc-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 2.1rem;
+    padding: 0 0.8rem;
+    border-radius: 0.6rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #cbd5e1;
+    font-size: 0.8rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .doc-action:hover {
+    color: #ffffff;
+    border-color: rgba(159, 239, 0, 0.45);
+  }
+
+  .article-prose :is(h1, h2, h3, h4, h5, h6)[id] {
+    scroll-margin-top: 6rem;
+  }
+}
