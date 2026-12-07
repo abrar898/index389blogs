@@ -1,213 +1,205 @@
-import Link from "next/link";
+import type { Prisma } from "@prisma/client";
+import { FileText } from "lucide-react";
 import { db } from "@/lib/db";
-import { getCurrentUser } from "@/lib/auth/session";
-import { Clock, User, Calendar, Tag, ArrowRight, Lock } from "lucide-react";
+import { curateFilterTags, isUsefulTag } from "@/lib/tags";
 import { SavedArticlesSection } from "@/components/articles/SavedArticlesSection";
+import {
+  Badge,
+  CountChip,
+  EmptyState,
+  FilterBar,
+  ListingCard,
+  ListingHeader,
+  ListingLayout,
+  LockedBadge,
+  Pagination,
+  ResultCount,
+  buildHref,
+} from "@/components/listing/ListingUI";
 
 export const metadata = {
   title: "Cybersecurity Articles & Tutorials",
-  description: "Browse in-depth cybersecurity tutorials, defensive strategies, offensive security guides, and research publications.",
+  description:
+    "Browse in-depth cybersecurity tutorials, defensive strategies, offensive security guides, and research publications.",
 };
 
-export default async function ArticlesPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ category?: string; tag?: string }>;
-}) {
-  const { category, tag } = await searchParams;
-  const currentUser = await getCurrentUser();
+const PAGE_SIZE = 24;
+const PATH = "/articles";
 
-  const whereClause: any = {
+const SORTS = {
+  newest: { label: "Newest", orderBy: { publishedAt: "desc" } },
+  oldest: { label: "Oldest", orderBy: { publishedAt: "asc" } },
+  popular: { label: "Most viewed", orderBy: { viewsCount: "desc" } },
+  quick: { label: "Quick reads", orderBy: { readingTimeMinutes: "asc" } },
+} satisfies Record<string, { label: string; orderBy: Prisma.ArticleOrderByWithRelationInput }>;
+
+type SortKey = keyof typeof SORTS;
+
+type SearchParams = {
+  category?: string;
+  tag?: string;
+  q?: string;
+  access?: string;
+  sort?: string;
+  page?: string;
+};
+
+export default async function ArticlesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const sp = await searchParams;
+  const category = sp.category || undefined;
+  const tag = sp.tag || undefined;
+  const q = sp.q?.trim() || undefined;
+  const access = sp.access === "free" || sp.access === "locked" ? sp.access : undefined;
+  const sort: SortKey = sp.sort && sp.sort in SORTS ? (sp.sort as SortKey) : "newest";
+  const page = Math.max(1, Number.parseInt(sp.page ?? "1", 10) || 1);
+
+  // Everything a reader can browse; category is applied on top of this.
+  const listable: Prisma.ArticleWhereInput = {
     status: "PUBLISHED",
     visibility: { in: ["PUBLIC", "PRIVATE"] },
   };
 
-  if (category) {
-    whereClause.category = { slug: category };
-  }
+  const where: Prisma.ArticleWhereInput = {
+    ...listable,
+    ...(access === "free" && { visibility: "PUBLIC" }),
+    ...(access === "locked" && { visibility: "PRIVATE" }),
+    ...(category && { category: { slug: category } }),
+    ...(tag && { tags: { some: { tag: { slug: tag } } } }),
+    ...(q && {
+      OR: [
+        { title: { contains: q, mode: "insensitive" } },
+        { summary: { contains: q, mode: "insensitive" } },
+        { subtitle: { contains: q, mode: "insensitive" } },
+      ],
+    }),
+  };
 
-  if (tag) {
-    whereClause.tags = { some: { tag: { slug: tag } } };
-  }
-
-  const [articles, categories, tags] = await Promise.all([
+  const [articles, total, totalListable, lockedCount, categories, tags] = await Promise.all([
     db.article.findMany({
-      where: whereClause,
-      include: {
-        author: true,
-        category: true,
-        tags: { include: { tag: true } },
-      },
-      orderBy: { publishedAt: "desc" },
+      where,
+      include: { author: true, category: true, tags: { include: { tag: true } } },
+      orderBy: SORTS[sort].orderBy,
+      skip: (page - 1) * PAGE_SIZE,
+      take: PAGE_SIZE,
     }),
+    db.article.count({ where }),
+    db.article.count({ where: listable }),
+    db.article.count({ where: { ...listable, visibility: "PRIVATE" } }),
     db.category.findMany({
-      include: { _count: { select: { articles: true } } },
+      orderBy: { name: "asc" },
+      include: { _count: { select: { articles: { where: listable } } } },
     }),
-    db.tag.findMany(),
+    db.tag.findMany({
+      include: { _count: { select: { articles: { where: { article: listable } } } } },
+    }),
   ]);
 
-  return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      {/* Page Title */}
-      <div className="border-b border-[#1f3352] pb-6 mb-8">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-100 font-mono tracking-tight flex items-center gap-2">
-          <span className="text-[#9fef00]">{">"}</span> CYBERSECURITY ARTICLES & RESEARCH
-        </h1>
-        <p className="text-sm text-slate-300 mt-2 max-w-2xl font-sans">
-          Technical guides, defensive architectures, penetration testing methodologies, and original research publications.
-        </p>
-      </div>
+  const activeCategory = categories.find((c) => c.slug === category);
+  const filterTags = curateFilterTags(
+    tags.map((t) => ({ slug: t.slug, name: t.name, count: t._count.articles })),
+    tag
+  );
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const params = { category, tag, q, access, sort: sort === "newest" ? undefined : sort };
+  const hasFilters = Boolean(tag || q || access || sort !== "newest");
 
-      {/* Saved Articles Feature */}
+  const sidebarItems = [
+    { label: "All articles", href: PATH, count: totalListable, active: !category },
+    ...categories
+      .filter((c) => c._count.articles > 0)
+      .map((c) => ({
+        label: c.name,
+        href: buildHref(PATH, { category: c.slug }),
+        count: c._count.articles,
+        active: c.slug === category,
+      })),
+  ];
+
+  return (
+    <ListingLayout sidebarTitle="Articles" sidebarIcon={<FileText className="w-3.5 h-3.5" />} items={sidebarItems}>
+      <ListingHeader
+        crumbs={activeCategory ? [{ label: "Articles", href: PATH }, { label: activeCategory.name }] : [{ label: "Articles" }]}
+        icon={<FileText className="w-5 h-5" />}
+        title={activeCategory ? activeCategory.name : "Articles & Research"}
+        description={
+          activeCategory?.description ||
+          "Technical guides, defensive architectures, penetration testing methodology and original research."
+        }
+        chips={
+          <>
+            <CountChip>{(activeCategory ? activeCategory._count.articles : totalListable).toLocaleString()} articles</CountChip>
+            {lockedCount > 0 && !activeCategory && <CountChip tone="locked">{lockedCount} locked</CountChip>}
+          </>
+        }
+      />
+
+      <FilterBar
+        action={PATH}
+        hidden={{ category }}
+        search={{ value: q, placeholder: "Search articles…" }}
+        selects={[
+          {
+            name: "tag",
+            label: "Tag",
+            value: tag,
+            options: [{ value: "", label: "Any" }, ...filterTags.map((t) => ({ value: t.slug, label: `#${t.slug}` }))],
+          },
+          {
+            name: "access",
+            label: "Access",
+            value: access,
+            options: [
+              { value: "", label: "All" },
+              { value: "free", label: "Free" },
+              { value: "locked", label: "Locked" },
+            ],
+          },
+          {
+            name: "sort",
+            label: "Sort",
+            value: sort,
+            options: Object.entries(SORTS).map(([value, s]) => ({ value, label: s.label })),
+          },
+        ]}
+        resetHref={buildHref(PATH, { category })}
+        showReset={hasFilters}
+      />
+
       <SavedArticlesSection />
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        {/* Main Content (3 cols) */}
-        <div className="lg:col-span-3 space-y-6">
-          {articles.length === 0 ? (
-            <div className="p-8 text-center rounded-xl border border-[#1f3352] bg-[#111d30]">
-              <p className="text-slate-400 text-sm font-mono">No articles found matching the selected filter criteria.</p>
-              <Link href="/articles" className="inline-block mt-3 text-xs text-[#9fef00] hover:underline font-mono">
-                Clear filters
-              </Link>
-            </div>
-          ) : (
-            articles.map((article) => (
-              <article
-                key={article.id}
-                className="p-4 sm:p-5 rounded-xl border border-[#1f3352] bg-[#111d30]/80 hover:bg-[#14233c] hover:border-[#9fef00]/50 hover:shadow-[0_4px_24px_rgba(159,239,0,0.08)] transition-all space-y-2.5 group"
-              >
-                <div className="flex flex-wrap items-center gap-2">
-                  {article.visibility === "PRIVATE" && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-amber-500/15 border border-amber-500/40 text-amber-400 font-bold">
-                      <Lock className="w-2.5 h-2.5" /> PRIVATE
-                    </span>
-                  )}
-                  {article.category && (
-                    <Link
-                      href={`/articles?category=${article.category.slug}`}
-                      className="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-[#14233c] border border-[#9fef00]/30 text-[#9fef00] hover:border-[#9fef00] font-bold"
-                    >
-                      {article.category.name}
-                    </Link>
-                  )}
-                  <span className="text-[11px] text-slate-400 font-mono flex items-center gap-1">
-                    <Clock className="w-3 h-3 text-[#9fef00]" /> {article.readingTimeMinutes} min
-                  </span>
-                  <span className="text-[11px] text-slate-400 font-mono flex items-center gap-1">
-                    <Calendar className="w-3 h-3" />
-                    {article.publishedAt ? new Date(article.publishedAt).toLocaleDateString() : ""}
-                  </span>
-                </div>
+      <ResultCount page={page} pageSize={PAGE_SIZE} total={total} noun="articles" />
 
-                <h2 className="text-base sm:text-lg font-bold text-slate-100 group-hover:text-[#9fef00] transition-colors font-mono leading-snug">
-                  <Link href={`/articles/${article.slug}`}>{article.title}</Link>
-                </h2>
-
-                {article.subtitle && (
-                  <p className="text-[11px] font-mono text-slate-400">{article.subtitle}</p>
-                )}
-
-                <p className="text-xs text-slate-300 leading-relaxed line-clamp-2 font-sans">
-                  {article.summary}
-                </p>
-
-                <div className="flex flex-wrap gap-1 pt-0.5">
-                  {article.tags.map((t) => (
-                    <Link
-                      key={t.tag.id}
-                      href={`/articles?tag=${t.tag.slug}`}
-                      className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#0b121e] border border-[#1f3352] text-slate-300 hover:text-[#9fef00] hover:border-[#9fef00]/40 transition-colors"
-                    >
-                      #{t.tag.name}
-                    </Link>
-                  ))}
-                </div>
-
-                <div className="pt-2.5 border-t border-[#1f3352]/70 flex items-center justify-between text-xs text-slate-400 font-mono">
-                  <div className="flex items-center gap-2">
-                    <div className="w-5 h-5 rounded-full bg-[#0b121e] border border-[#1f3352] flex items-center justify-center text-[10px] text-[#9fef00] font-bold">
-                      {article.author.name.charAt(0)}
-                    </div>
-                    <span className="text-[11px]">{article.author.name}</span>
-                  </div>
-
-                  <Link
-                    href={`/articles/${article.slug}`}
-                    className="text-[#9fef00] hover:text-[#b4fa1f] font-mono text-xs flex items-center gap-1 font-bold"
-                  >
-                    Read &rarr;
-                  </Link>
-                </div>
-              </article>
-            ))
-          )}
+      {articles.length === 0 ? (
+        <EmptyState message="No articles match these filters." resetHref={buildHref(PATH, { category })} />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {articles.map((a) => (
+            <ListingCard
+              key={a.id}
+              href={`/articles/${a.slug}`}
+              badges={
+                <>
+                  {a.category && <Badge tone="green">{a.category.name}</Badge>}
+                  {a.visibility === "PRIVATE" && <LockedBadge />}
+                </>
+              }
+              title={a.title}
+              summary={a.summary}
+              tags={a.tags
+                .filter((t) => isUsefulTag(t.tag.slug))
+                .map((t) => ({ label: t.tag.slug, href: buildHref(PATH, { tag: t.tag.slug }) }))}
+              meta={[
+                a.author.name,
+                a.publishedAt &&
+                  new Date(a.publishedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+                `${a.readingTimeMinutes} min read`,
+              ]}
+            />
+          ))}
         </div>
+      )}
 
-        {/* Filters Sidebar — stays in view while the article list scrolls (desktop) */}
-        <aside
-          aria-label="Article filters"
-          className="space-y-6 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:overscroll-contain sidebar-scroll lg:pr-1"
-        >
-          {/* Categories Filter */}
-          <div className="p-5 rounded-xl border border-[#1f3352] bg-[#111d30] space-y-3">
-            <h3 className="text-xs font-mono font-bold tracking-wider text-[#9fef00] uppercase">
-              Filter by Category
-            </h3>
-            <ul className="space-y-1.5 text-xs font-mono">
-              <li>
-                <Link
-                  href="/articles"
-                  className={`block px-2.5 py-1.5 rounded transition-colors ${
-                    !category ? "bg-[#9fef00] text-[#0b121e] font-bold" : "text-slate-300 hover:text-white hover:bg-[#14233c]"
-                  }`}
-                >
-                  All Categories
-                </Link>
-              </li>
-              {categories.map((c) => (
-                <li key={c.id}>
-                  <Link
-                    href={`/articles?category=${c.slug}`}
-                    className={`flex items-center justify-between px-2.5 py-1.5 rounded transition-colors ${
-                      category === c.slug
-                        ? "bg-[#9fef00] text-[#0b121e] font-bold"
-                        : "text-slate-300 hover:text-white hover:bg-[#14233c]"
-                    }`}
-                  >
-                    <span>{c.name}</span>
-                    <span className={`text-[10px] ${category === c.slug ? "text-[#0b121e]" : "text-slate-400"}`}>
-                      {c._count.articles}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Tags Cloud */}
-          <div className="p-5 rounded-xl border border-[#1f3352] bg-[#111d30] space-y-3">
-            <h3 className="text-xs font-mono font-bold tracking-wider text-[#9fef00] uppercase">
-              Topics & Tags
-            </h3>
-            <div className="flex flex-wrap gap-1.5">
-              {tags.map((t) => (
-                <Link
-                  key={t.id}
-                  href={`/articles?tag=${t.slug}`}
-                  className={`px-2.5 py-1 rounded text-xs font-mono transition-colors ${
-                    tag === t.slug
-                      ? "bg-[#9fef00] text-[#0b121e] font-bold"
-                      : "bg-[#14233c] text-slate-300 hover:text-[#9fef00] border border-[#1f3352]"
-                  }`}
-                >
-                  #{t.slug}
-                </Link>
-              ))}
-            </div>
-          </div>
-        </aside>
-      </div>
-    </div>
+      <Pagination path={PATH} params={params} page={page} totalPages={totalPages} />
+    </ListingLayout>
   );
 }

@@ -1,205 +1,238 @@
 import Link from "next/link";
+import type { Prisma } from "@prisma/client";
+import { Flag, Zap } from "lucide-react";
 import { db } from "@/lib/db";
-import { Flag, Terminal, Filter, ArrowRight, ShieldCheck, User, Heart } from "lucide-react";
+import { getCurrentUser } from "@/lib/auth/session";
+import { isUserSubscribed } from "@/lib/subscription";
+import {
+  Badge,
+  CountChip,
+  EmptyState,
+  FilterBar,
+  ListingCard,
+  ListingHeader,
+  ListingLayout,
+  LockedBadge,
+  OsBadge,
+  Pagination,
+  ResultCount,
+  buildHref,
+  difficultyTone,
+  humanize,
+} from "@/components/listing/ListingUI";
 
 export const metadata = {
   title: "Hack The Box, TryHackMe & CTF Lab Write-ups",
   description: "Comprehensive penetration testing walkthroughs for Hack The Box, TryHackMe, and CTF machines.",
 };
 
-export default async function WriteupsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ platform?: string; difficulty?: string }>;
-}) {
-  const { platform, difficulty } = await searchParams;
+const PAGE_SIZE = 24;
+const PATH = "/writeups";
+const DIFFICULTY_ORDER = ["VERY_EASY", "EASY", "MEDIUM", "HARD", "INSANE"];
 
-  const whereClause: any = { status: "PUBLISHED" };
+const SORTS = {
+  newest: { label: "Newest", orderBy: { publishedAt: "desc" } },
+  oldest: { label: "Oldest", orderBy: { publishedAt: "asc" } },
+  az: { label: "A → Z", orderBy: { title: "asc" } },
+} satisfies Record<string, { label: string; orderBy: Prisma.WriteUpOrderByWithRelationInput }>;
 
-  if (platform) {
-    whereClause.platform = platform.toUpperCase();
-  }
+type SortKey = keyof typeof SORTS;
 
-  if (difficulty) {
-    whereClause.difficulty = difficulty.toUpperCase();
-  }
+type SearchParams = {
+  platform?: string;
+  difficulty?: string;
+  os?: string;
+  q?: string;
+  sort?: string;
+  page?: string;
+};
 
-  const writeups = await db.writeUp.findMany({
-    where: whereClause,
-    include: { author: true },
-    orderBy: { publishedAt: "desc" },
-  });
+const byDifficulty = (a: string, b: string) => {
+  const ia = DIFFICULTY_ORDER.indexOf(a);
+  const ib = DIFFICULTY_ORDER.indexOf(b);
+  return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+};
 
-  // Fetch likes counts in bulk
-  const writeupIds = writeups.map((w) => w.id);
-  const likesData = await db.bookmark.groupBy({
-    by: ["contentId"],
-    where: {
-      contentType: "WRITEUP_LIKE",
-      contentId: { in: writeupIds },
-    },
-    _count: { id: true },
-  });
+export default async function WriteupsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const sp = await searchParams;
+  const platform = sp.platform?.toUpperCase() || undefined;
+  const difficulty = sp.difficulty?.toUpperCase() || undefined;
+  const os = sp.os?.toUpperCase() || undefined;
+  const q = sp.q?.trim() || undefined;
+  const sort: SortKey = sp.sort && sp.sort in SORTS ? (sp.sort as SortKey) : "newest";
+  const page = Math.max(1, Number.parseInt(sp.page ?? "1", 10) || 1);
 
-  const likesMap: Record<string, number> = {};
-  likesData.forEach((item) => {
-    likesMap[item.contentId] = item._count.id;
-  });
+  const published: Prisma.WriteUpWhereInput = { status: "PUBLISHED" };
+  const scope: Prisma.WriteUpWhereInput = { ...published, ...(platform && { platform }) };
+  const where: Prisma.WriteUpWhereInput = {
+    ...scope,
+    ...(difficulty && { difficulty }),
+    ...(os && { os }),
+    ...(q && {
+      OR: [
+        { title: { contains: q, mode: "insensitive" } },
+        { machineName: { contains: q, mode: "insensitive" } },
+        { overview: { contains: q, mode: "insensitive" } },
+        { skillsLearned: { contains: q, mode: "insensitive" } },
+      ],
+    }),
+  };
+
+  const [writeups, total, totalPublished, platforms, difficulties, osList, user] = await Promise.all([
+    db.writeUp.findMany({
+      where,
+      include: { author: true },
+      orderBy: SORTS[sort].orderBy,
+      skip: (page - 1) * PAGE_SIZE,
+      take: PAGE_SIZE,
+    }),
+    db.writeUp.count({ where }),
+    db.writeUp.count({ where: published }),
+    db.writeUp.groupBy({ by: ["platform"], where: published, _count: { _all: true } }),
+    db.writeUp.groupBy({ by: ["difficulty"], where: scope, _count: { _all: true } }),
+    db.writeUp.groupBy({ by: ["os"], where: scope, _count: { _all: true } }),
+    getCurrentUser().catch(() => null),
+  ]);
+
+  const slugs = writeups.map((w) => w.slug);
+  const ids = writeups.map((w) => w.id);
+  const [privateArticles, likes, subscribed] = await Promise.all([
+    // A write-up is locked when its companion article is private.
+    db.article.findMany({ where: { slug: { in: slugs }, visibility: "PRIVATE" }, select: { slug: true } }),
+    db.bookmark.groupBy({
+      by: ["contentId"],
+      where: { contentType: "WRITEUP_LIKE", contentId: { in: ids } },
+      _count: { id: true },
+    }),
+    user?.id ? isUserSubscribed(user.id).catch(() => false) : Promise.resolve(false),
+  ]);
+  const lockedSlugs = new Set(privateArticles.map((a) => a.slug));
+  const likesMap = new Map(likes.map((l) => [l.contentId, l._count.id]));
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const lower = (v?: string) => v?.toLowerCase();
+  const params = {
+    platform: lower(platform),
+    difficulty: lower(difficulty),
+    os: lower(os),
+    q,
+    sort: sort === "newest" ? undefined : sort,
+  };
+  const hasFilters = Boolean(difficulty || os || q || sort !== "newest");
+  const platformLabel = platform ? humanize(platform) : undefined;
+  const scopeTotal = platform ? platforms.find((p) => p.platform === platform)?._count._all ?? 0 : totalPublished;
+  const sortedDifficulties = [...difficulties].sort((a, b) => byDifficulty(a.difficulty, b.difficulty));
+
+  const sidebarItems = [
+    { label: "All write-ups", href: PATH, count: totalPublished, active: !platform },
+    ...[...platforms]
+      .sort((a, b) => b._count._all - a._count._all)
+      .map((p) => ({
+        label: humanize(p.platform),
+        href: buildHref(PATH, { platform: p.platform.toLowerCase() }),
+        count: p._count._all,
+        active: p.platform === platform,
+      })),
+  ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
-      {/* Header */}
-      <div className="border-b border-[#1f3352] pb-6">
-        <div className="flex items-center gap-2 text-xs font-mono text-[#9fef00] mb-2">
-          <Flag className="w-4 h-4" />
-          <span>OFFENSIVE SECURITY LAB METHODOLOGY & WRITE-UPS</span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-100 font-mono tracking-tight">
-          LAB & CTF WALKTHROUGHS
-        </h1>
-        <p className="text-sm text-slate-400 mt-2 max-w-2xl font-sans">
-          Detailed walkthroughs for retired Hack The Box machines, TryHackMe rooms, and CTF challenges with enumeration pipelines, initial access proofs, and privilege escalation techniques.
-        </p>
-      </div>
-
-      {/* Pro Operator Banner */}
-      <div className="rounded-xl border border-[#9fef00]/30 bg-gradient-to-r from-[#0d1c2b] via-[#0f2438] to-[#0d1c2b] p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#9fef00] text-[#0b121e] uppercase">
-              ⚡ Pro Operator
-            </span>
-            <span className="text-xs font-mono font-semibold text-slate-200">
-              Unlock All Restricted Lab & CTF Writeups Instantly
-            </span>
-          </div>
-          <p className="text-xs text-slate-400 font-sans">
-            Pay securely with <strong className="text-white">Mastercard</strong> (SadaPay, NayaPay or bank debit). Immediate access to all private payloads & reports.
-          </p>
-        </div>
-        <Link
-          href="/subscribe"
-          className="px-4 py-2 rounded-lg bg-[var(--htb-green)] text-white dark:text-[#0b121e] font-bold text-xs font-mono uppercase tracking-wider hover:brightness-110 transition-all shadow-[0_0_15px_rgba(159,239,0,0.3)] whitespace-nowrap"
-        >
-          Subscribe with Mastercard &rarr;
-        </Link>
-      </div>
-
-      {/* Filter Tabs */}
-      <div className="flex flex-col lg:flex-row gap-3 lg:items-center justify-between p-3 sm:p-4 rounded-2xl border border-[#1f3352] bg-[#111d30] text-xs font-mono">
-        {/* Platform filter */}
-        <div className="scroll-row items-center">
-          <span className="text-slate-400">Platform:</span>
-          {["ALL", "HACKTHEBOX", "TRYHACKME", "CTF"].map((p) => {
-            const isSelected = (!platform && p === "ALL") || platform?.toUpperCase() === p;
-            return (
-              <Link
-                key={p}
-                href={p === "ALL" ? "/writeups" : `/writeups?platform=${p.toLowerCase()}`}
-                className={`px-3 py-1 rounded transition-colors ${
-                  isSelected
-                    ? "bg-[#9fef00] text-[#0b121e] font-bold shadow-[0_0_12px_rgba(159,239,0,0.3)]"
-                    : "bg-[#0b121e] border border-[#1f3352] text-slate-300 hover:text-white hover:border-[#9fef00]/50"
-                }`}
-              >
-                {p}
+    <ListingLayout sidebarTitle="Write-ups" sidebarIcon={<Flag className="w-3.5 h-3.5" />} items={sidebarItems}>
+      <ListingHeader
+        crumbs={platformLabel ? [{ label: "Write-ups", href: PATH }, { label: platformLabel }] : [{ label: "Write-ups" }]}
+        icon={<Flag className="w-5 h-5" />}
+        title={platformLabel ? `${platformLabel} Write-ups` : "Lab & CTF Write-ups"}
+        description="Walkthroughs for HackTheBox, TryHackMe and CTF machines — enumeration, initial access and privilege escalation."
+        action={
+          !subscribed && (
+            <Link href="/subscribe" className="btn-pro self-start">
+              <Zap className="w-3.5 h-3.5 fill-current" /> Unlock locked write-ups
+            </Link>
+          )
+        }
+        chips={
+          <>
+            <CountChip>{scopeTotal.toLocaleString()} write-ups</CountChip>
+            {sortedDifficulties.map((d) => (
+              <Link key={d.difficulty} href={buildHref(PATH, { ...params, difficulty: d.difficulty.toLowerCase(), page: undefined })}>
+                <Badge tone={difficultyTone(d.difficulty)}>
+                  {d._count._all} × {humanize(d.difficulty)}
+                </Badge>
               </Link>
+            ))}
+          </>
+        }
+      />
+
+      <FilterBar
+        action={PATH}
+        hidden={{ platform: lower(platform) }}
+        search={{ value: q, placeholder: "Search machines, techniques…" }}
+        selects={[
+          {
+            name: "difficulty",
+            label: "Difficulty",
+            value: lower(difficulty),
+            options: [
+              { value: "", label: "Any" },
+              ...sortedDifficulties.map((d) => ({ value: d.difficulty.toLowerCase(), label: humanize(d.difficulty) })),
+            ],
+          },
+          {
+            name: "os",
+            label: "OS",
+            value: lower(os),
+            options: [{ value: "", label: "Any" }, ...osList.map((o) => ({ value: o.os.toLowerCase(), label: humanize(o.os) }))],
+          },
+          {
+            name: "sort",
+            label: "Sort",
+            value: sort,
+            options: Object.entries(SORTS).map(([value, s]) => ({ value, label: s.label })),
+          },
+        ]}
+        resetHref={buildHref(PATH, { platform: lower(platform) })}
+        showReset={hasFilters}
+      />
+
+      <ResultCount page={page} pageSize={PAGE_SIZE} total={total} noun="write-ups" />
+
+      {writeups.length === 0 ? (
+        <EmptyState message="No write-ups match these filters." resetHref={buildHref(PATH, { platform: lower(platform) })} />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {writeups.map((w) => {
+            const likesCount = likesMap.get(w.id) ?? 0;
+            return (
+              <ListingCard
+                key={w.id}
+                href={`/writeups/${w.slug}`}
+                badges={
+                  <>
+                    {!platform && <Badge tone="green">{humanize(w.platform)}</Badge>}
+                    <Badge tone={difficultyTone(w.difficulty)}>{humanize(w.difficulty)}</Badge>
+                    <OsBadge os={w.os} />
+                    {lockedSlugs.has(w.slug) && <LockedBadge />}
+                  </>
+                }
+                title={w.title}
+                summary={w.overview}
+                tags={w.skillsLearned
+                  .split(",")
+                  .map((s) => s.trim())
+                  .filter(Boolean)
+                  .map((s) => ({ label: s.toLowerCase() }))}
+                meta={[
+                  w.author.name,
+                  new Date(w.publishedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+                  likesCount > 0 && `♥ ${likesCount}`,
+                ]}
+              />
             );
           })}
         </div>
+      )}
 
-        {/* Difficulty filter */}
-        <div className="scroll-row items-center">
-          <span className="text-slate-400">Difficulty:</span>
-          {["ALL", "EASY", "MEDIUM", "HARD", "INSANE"].map((d) => {
-            const isSelected = (!difficulty && d === "ALL") || difficulty?.toUpperCase() === d;
-            return (
-              <Link
-                key={d}
-                href={d === "ALL" ? "/writeups" : `/writeups?difficulty=${d.toLowerCase()}`}
-                className={`px-2.5 py-1 rounded transition-colors ${
-                  isSelected
-                    ? "bg-[#2de2e6] text-[#0b121e] font-bold shadow-[0_0_12px_rgba(45,226,230,0.3)]"
-                    : "bg-[#0b121e] border border-[#1f3352] text-slate-300 hover:text-white hover:border-[#2de2e6]/50"
-                }`}
-              >
-                {d}
-              </Link>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Write-ups Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {writeups.length === 0 ? (
-          <div className="md:col-span-2 p-8 text-center rounded-xl border border-[#1f3352] bg-[#111d30]/60 font-mono text-xs text-slate-400">
-            No lab write-ups match the selected filters.
-          </div>
-        ) : (
-          writeups.map((w) => (
-            <div
-              key={w.id}
-              className="p-6 rounded-xl border border-[#1f3352] bg-[#111d30]/90 hover:border-[#9fef00]/60 transition-all space-y-4 group shadow-xl"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-[#9fef00]/15 border border-[#9fef00]/40 text-[#9fef00] font-bold">
-                    {w.platform}
-                  </span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-[#0b121e] border border-[#1f3352] text-slate-200">
-                    {w.difficulty}
-                  </span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-[#0b121e] border border-[#1f3352] text-slate-400">
-                    {w.os}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-3 text-xs font-mono">
-                  {(likesMap[w.id] ?? 0) > 0 && (
-                    <span className="flex items-center gap-1 text-rose-400 font-semibold">
-                      <Heart className="w-3.5 h-3.5 fill-rose-500 text-rose-500" />
-                      {likesMap[w.id]}
-                    </span>
-                  )}
-                  <span className="text-slate-400">
-                    {new Date(w.publishedAt).toLocaleDateString()}
-                  </span>
-                </div>
-              </div>
-
-              <div>
-                <h3 className="text-lg font-bold text-slate-100 group-hover:text-[#9fef00] transition-colors">
-                  <Link href={`/writeups/${w.slug}`}>{w.title}</Link>
-                </h3>
-                <p className="text-xs text-slate-400 mt-2 leading-relaxed line-clamp-3 font-sans">
-                  {w.overview}
-                </p>
-              </div>
-
-              {/* Skills tags */}
-              <div className="space-y-1.5 pt-2 border-t border-[#1f3352] text-xs font-mono">
-                <div className="text-slate-400 text-[11px]">
-                  <strong className="text-slate-300">Required:</strong> {w.skillsRequired}
-                </div>
-                <div className="text-slate-400 text-[11px]">
-                  <strong className="text-[#9fef00]">Learned:</strong> {w.skillsLearned}
-                </div>
-              </div>
-
-              <div className="pt-2 flex items-center justify-between text-xs font-mono">
-                <span className="text-slate-400">Operator: {w.author.name}</span>
-                <Link
-                  href={`/writeups/${w.slug}`}
-                  className="text-[#9fef00] hover:text-white flex items-center gap-1 font-semibold transition-colors"
-                >
-                  View Walkthrough <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </div>
-          ))
-        )}
-      </div>
-    </div>
+      <Pagination path={PATH} params={params} page={page} totalPages={totalPages} />
+    </ListingLayout>
   );
 }

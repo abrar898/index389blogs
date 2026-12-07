@@ -885,3 +885,50 @@ main pre {
   color: #ffffff;
 }
 }
+
+/* ---------- Listing filters ---------- */
+@layer components {
+  .filter-label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #6c7d9c;
+  }
+
+  .filter-field {
+    width: 100%;
+    height: 2.5rem;
+    padding: 0 0.85rem;
+    border-radius: 0.6rem;
+    border: 1px solid #1f3352;
+    background-color: #0b121e;
+    color: #e2e8f0;
+    font-size: 0.875rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .filter-field::placeholder {
+    color: #6c7d9c;
+  }
+
+  .filter-field:focus {
+    outline: none;
+    border-color: rgba(159, 239, 0, 0.6);
+    box-shadow: 0 0 0 3px rgba(159, 239, 0, 0.12);
+  }
+
+  select.filter-field {
+    appearance: none;
+    padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238ba0c3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.7rem center;
+    cursor: pointer;
+  }
+
+  select.filter-field option {
+    background-color: #0b121e;
+  }
+}
