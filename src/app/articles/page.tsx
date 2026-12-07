@@ -144,8 +144,11 @@ export default async function ArticlesPage({
           )}
         </div>
 
-        {/* Filters Sidebar */}
-        <div className="space-y-6">
+        {/* Filters Sidebar — stays in view while the article list scrolls (desktop) */}
+        <aside
+          aria-label="Article filters"
+          className="space-y-6 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:overscroll-contain sidebar-scroll lg:pr-1"
+        >
           {/* Categories Filter */}
           <div className="p-5 rounded-xl border border-[#1f3352] bg-[#111d30] space-y-3">
             <h3 className="text-xs font-mono font-bold tracking-wider text-[#9fef00] uppercase">
@@ -203,7 +206,7 @@ export default async function ArticlesPage({
               ))}
             </div>
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   );
