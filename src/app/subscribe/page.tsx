@@ -1,125 +1,138 @@
 import { Metadata } from "next";
-import { Suspense } from "react";
+import { Check, Minus, ShieldCheck, Zap, FileDown, Lock } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/session";
 import { isUserSubscribed } from "@/lib/subscription";
-import { MastercardCheckoutForm } from "@/components/subscription/MastercardCheckoutForm";
-import { Shield, Lock, CreditCard, Sparkles, Check, HelpCircle } from "lucide-react";
-import Link from "next/link";
+import { PLANS, checkoutUrls, formatPkr, formatUsd } from "@/lib/pricing";
+import { PlanPicker } from "@/components/subscription/PlanPicker";
 
 export const dynamic = "force-dynamic";
 
+const monthly = PLANS.MONTHLY;
+
 export const metadata: Metadata = {
-  title: "Pro Operator Pass | Index 389",
-  description:
-    "Subscribe to Index 389 Pro Operator with Mastercard. Unlock all private vulnerability writeups, zero-day exploit paths, and DOCX/PDF research exports.",
+  title: "Pro | Index 389",
+  description: `Index 389 Pro — every private write-up and research post for ${formatUsd(monthly.usd)} a month (${formatPkr(monthly.pkr)}). Pay by Visa or Mastercard, including SadaPay and NayaPay cards.`,
 };
+
+const PERKS = [
+  { icon: Lock, title: "Every locked post", body: "Private write-ups and research open instantly — no passcodes." },
+  { icon: Zap, title: "Full exploit chains", body: "Payloads, PoCs and diagrams kept out of the free versions." },
+  { icon: FileDown, title: "DOCX & PDF exports", body: "Download write-ups for notes, reports and offline study." },
+  { icon: ShieldCheck, title: "Cancel any time", body: "Monthly billing, no contract. Access runs to the end of the period." },
+];
+
+const COMPARE: [string, boolean, boolean][] = [
+  ["Public articles & write-ups", true, true],
+  ["Cheatsheets & knowledge base", true, true],
+  ["Private write-ups & research", false, true],
+  ["Full exploit chains & payloads", false, true],
+  ["DOCX / PDF exports", false, true],
+  ["Pro badge on your profile", false, true],
+];
+
+const FAQ = [
+  {
+    q: "How much is it in rupees?",
+    a: `${formatUsd(monthly.usd)} a month is about ${formatPkr(monthly.pkr)}. Your card is charged in USD, so your bank's exchange rate decides the exact rupee amount.`,
+  },
+  {
+    q: "Can I pay with SadaPay or NayaPay?",
+    a: "Yes. Both are Mastercard debit cards, so they work like any other Visa or Mastercard. Make sure online and international payments are turned on in the app.",
+  },
+  {
+    q: "When do I get access?",
+    a: "As soon as the payment goes through. Private posts unlock on your account — just stay signed in.",
+  },
+  {
+    q: "Is my card stored on this site?",
+    a: "No. You enter your card on the payment provider's secure checkout page; Index 389 never sees or stores your card number.",
+  },
+];
 
 export default async function SubscribePage() {
   const currentUser = await getCurrentUser();
-  const initialSubscribed = await isUserSubscribed(currentUser?.id);
+  const subscribed = await isUserSubscribed(currentUser?.id);
 
   return (
-    <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12">
-      {/* Top Header */}
-      <div className="text-center max-w-3xl mx-auto space-y-4">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--htb-green)]/40 bg-[var(--htb-green)]/10 text-[var(--htb-green)] text-xs font-mono font-bold tracking-wider uppercase">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>PRO OPERATOR MEMBERSHIP</span>
-        </div>
-
-        <h1 className="text-3xl sm:text-5xl font-extrabold font-mono tracking-tight text-[var(--foreground-bright)]">
-          Unlock All <span className="text-[var(--htb-green)]">Private Write-ups</span>
-        </h1>
-
-        <p className="text-sm sm:text-base text-[var(--foreground-muted)] font-sans leading-relaxed">
-          Get unrestricted access to elite cybersecurity intelligence, full-chain exploit writeups, proof-of-concept repositories, and printable technical documentation.
-        </p>
-
-        {/* SadaPay / Mastercard notice */}
-        <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-xl bg-[var(--surface-card)] border border-[var(--surface-border)] text-xs font-mono text-[var(--foreground)] shadow-sm">
-          <div className="flex items-center -space-x-1 flex-shrink-0">
-            <span className="w-4 h-4 rounded-full bg-[#ff7051] flex items-center justify-center text-[9px] text-white font-bold">S</span>
-            <div className="w-4 h-4 rounded-full bg-[#eb001b]"></div>
-          </div>
-          <span>
-            <strong className="text-[var(--htb-green)]">SadaPay Mastercard & Bank Transfer (Rs. 50 PKR Test)</strong> — Instant Mobile In-App Approval
-          </span>
-        </div>
-      </div>
-
-      {/* Main Checkout Experience */}
-      <Suspense
-        fallback={
-          <div className="p-12 text-center font-mono text-xs text-[var(--foreground-muted)]">
-            Loading Mastercard checkout...
-          </div>
-        }
-      >
-        <MastercardCheckoutForm
-          currentUser={
-            currentUser
-              ? {
-                  id: currentUser.id,
-                  name: currentUser.name,
-                  email: currentUser.email,
-                  role: currentUser.role,
-                }
-              : null
-          }
-          initialSubscribed={initialSubscribed}
-        />
-      </Suspense>
-
-      {/* FAQ Section */}
-      <div className="max-w-4xl mx-auto pt-8 border-t border-[var(--surface-border)] space-y-6">
-        <div className="text-center space-y-1">
-          <h2 className="text-xl font-bold font-mono text-[var(--foreground-bright)] flex items-center justify-center gap-2">
-            <HelpCircle className="w-5 h-5 text-[var(--htb-green)]" />
-            <span>Frequently Asked Questions</span>
-          </h2>
-          <p className="text-xs text-[var(--foreground-muted)] font-sans">
-            Everything you need to know about your Index 389 Pro Operator Pass.
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-16 sm:space-y-20">
+      {/* Hero + plan */}
+      <section className="grid lg:grid-cols-[minmax(0,1fr)_26rem] gap-10 lg:gap-14 items-center">
+        <div className="space-y-6">
+          <p className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#9fef00]/30 bg-[#9fef00]/10 text-[#9fef00] text-xs font-semibold uppercase tracking-wider">
+            Index 389 Pro
           </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-4 rounded-xl bg-[var(--surface-card)] border border-[var(--surface-border)] space-y-1.5">
-            <h3 className="text-xs font-mono font-bold text-[var(--foreground-bright)]">
-              Do I get instant access to private writeups?
-            </h3>
-            <p className="text-xs font-sans text-[var(--foreground-muted)] leading-relaxed">
-              Yes. The instant your Mastercard transaction completes, your account is immediately flagged as an active Pro Operator. All private articles and writeups will unlock automatically without requiring passcodes.
-            </p>
-          </div>
-
-          <div className="p-4 rounded-xl bg-[var(--surface-card)] border border-[var(--surface-border)] space-y-1.5">
-            <h3 className="text-xs font-mono font-bold text-[var(--foreground-bright)]">
-              Can I pay with my SadaPay or NayaPay card?
-            </h3>
-            <p className="text-xs font-sans text-[var(--foreground-muted)] leading-relaxed">
-              Absolutely! SadaPay and NayaPay cards are official Mastercard debit cards (16 digits with Mastercard BINs). They are 100% accepted on Index 389.
-            </p>
-          </div>
-
-          <div className="p-4 rounded-xl bg-[var(--surface-card)] border border-[var(--surface-border)] space-y-1.5">
-            <h3 className="text-xs font-mono font-bold text-[var(--foreground-bright)]">
-              What perks do Pro Operators receive?
-            </h3>
-            <p className="text-xs font-sans text-[var(--foreground-muted)] leading-relaxed">
-              Pro Operators get full decryption of all restricted research, exploit payloads, full-resolution diagrams, Microsoft Word (.DOCX) report exports, and a VIP badge on the platform.
-            </p>
-          </div>
-
-          <div className="p-4 rounded-xl bg-[var(--surface-card)] border border-[var(--surface-border)] space-y-1.5">
-            <h3 className="text-xs font-mono font-bold text-[var(--foreground-bright)]">
-              What if I need an invoice or receipt?
-            </h3>
-            <p className="text-xs font-sans text-[var(--foreground-muted)] leading-relaxed">
-              Every completed transaction receives a unique transaction reference (e.g. TXN_MC_...) recorded in your profile and audit logs for your records.
-            </p>
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.05] text-white">
+            Read every write-up.
+            <br />
+            <span className="text-[#9fef00]">{formatUsd(monthly.usd)} a month.</span>
+          </h1>
+          <p className="text-base sm:text-lg text-slate-300 max-w-xl leading-relaxed">
+            Unlock the private HackTheBox, TryHackMe and research posts — full chains, payloads and exports — for about{" "}
+            <span className="text-white font-semibold">{formatPkr(monthly.pkr)}</span> a month.
+          </p>
+          <div className="grid sm:grid-cols-2 gap-3 max-w-xl">
+            {PERKS.map(({ icon: Icon, title, body }) => (
+              <div key={title} className="flex gap-3 p-4 rounded-2xl border border-[#1f3352] bg-[#0f1a2b]">
+                <Icon className="w-5 h-5 mt-0.5 flex-shrink-0 text-[#9fef00]" />
+                <div>
+                  <p className="text-sm font-semibold text-white">{title}</p>
+                  <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">{body}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
-      </div>
+
+        <PlanPicker checkout={checkoutUrls()} isLoggedIn={!!currentUser} isSubscribed={subscribed} />
+      </section>
+
+      {/* Free vs Pro */}
+      <section className="space-y-6">
+        <h2 className="text-2xl sm:text-3xl font-bold text-white text-center">Free vs Pro</h2>
+        <div className="max-w-3xl mx-auto overflow-hidden rounded-2xl border border-[#1f3352]">
+          <table className="w-full text-sm">
+            <thead className="bg-[#0f1a2b] text-slate-400">
+              <tr>
+                <th className="text-left font-medium px-4 sm:px-6 py-3">Feature</th>
+                <th className="w-20 sm:w-28 font-medium py-3">Free</th>
+                <th className="w-20 sm:w-28 font-semibold py-3 text-[#9fef00]">Pro</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#1f3352]">
+              {COMPARE.map(([label, free, pro]) => (
+                <tr key={label}>
+                  <td className="px-4 sm:px-6 py-3 text-slate-200">{label}</td>
+                  {[free, pro].map((on, i) => (
+                    <td key={i} className="text-center py-3">
+                      {on ? (
+                        <Check className={`w-4 h-4 inline ${i ? "text-[#9fef00]" : "text-slate-300"}`} aria-label="Included" />
+                      ) : (
+                        <Minus className="w-4 h-4 inline text-slate-600" aria-label="Not included" />
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="max-w-3xl mx-auto space-y-6">
+        <h2 className="text-2xl sm:text-3xl font-bold text-white text-center">Questions</h2>
+        <div className="space-y-3">
+          {FAQ.map(({ q, a }) => (
+            <details key={q} className="group rounded-2xl border border-[#1f3352] bg-[#0f1a2b] px-5 py-4 open:border-[#9fef00]/30">
+              <summary className="cursor-pointer list-none flex items-center justify-between gap-4 font-semibold text-white">
+                {q}
+                <span className="text-[#9fef00] text-xl leading-none transition-transform group-open:rotate-45">+</span>
+              </summary>
+              <p className="mt-3 text-sm text-slate-300 leading-relaxed">{a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

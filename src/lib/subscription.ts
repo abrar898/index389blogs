@@ -1,20 +1,5 @@
 import { db } from "@/lib/db";
 
-export const SADAPAY_DETAILS = {
-  accountTitle: "Muhammad Abrar Ahmad",
-  iban: "PK12SADA0000003434021355",
-  bankName: "SadaPay",
-  pricesPKR: {
-    TEST: 50,
-    MONTHLY: 50, // Test mode: 50 PKR
-    YEARLY: 500,
-  },
-  pricesUSD: {
-    MONTHLY: 0.20,
-    YEARLY: 2.0,
-  },
-};
-
 export interface SubscriptionStatusResult {
   isSubscribed: boolean;
   tier: "FREE" | "PRO_MONTHLY" | "PRO_YEARLY";
@@ -25,85 +10,6 @@ export interface SubscriptionStatusResult {
   cardBrand?: string | null;
   cardLast4?: string | null;
 }
-
-/**
- * Validates whether a card number conforms to Mastercard specifications
- * (Prefixes 51-55, 2221-2720, Luhn check, 16 digits).
- * Supports physical & virtual Mastercards (e.g., SadaPay, NayaPay).
- */
-export function validateMastercard(rawCardNumber: string): {
-  isValid: boolean;
-  isMastercard: boolean;
-  cleanNumber: string;
-  last4: string;
-  cardBrand?: string;
-  error?: string;
-} {
-  const cleanNumber = rawCardNumber.replace(/[\s-]/g, "").toUpperCase();
-
-  if (cleanNumber.length < 8) {
-    return {
-      isValid: false,
-      isMastercard: false,
-      cleanNumber,
-      last4: cleanNumber.slice(-4),
-      error: "Please enter a valid SadaPay Card Number or IBAN.",
-    };
-  }
-
-  // 1. SadaPay IBAN (e.g. PK12SADA0000003434021355)
-  if (cleanNumber.startsWith("PK")) {
-    return {
-      isValid: true,
-      isMastercard: true,
-      cleanNumber,
-      last4: cleanNumber.slice(-4),
-      cardBrand: "SadaPay IBAN",
-    };
-  }
-
-  // 2. SadaPay Bank Account Number with leading zeroes (e.g. 0000003434021355)
-  if (cleanNumber.startsWith("000") || cleanNumber.startsWith("03")) {
-    return {
-      isValid: true,
-      isMastercard: true,
-      cleanNumber,
-      last4: cleanNumber.slice(-4),
-      cardBrand: "SadaPay Bank Number",
-    };
-  }
-
-  // 3. Standard 16-digit Mastercard or Card Number
-  if (/^\d{16}$/.test(cleanNumber)) {
-    return {
-      isValid: true,
-      isMastercard: true,
-      cleanNumber,
-      last4: cleanNumber.slice(-4),
-      cardBrand: "SadaPay Mastercard",
-    };
-  }
-
-  // 4. Any account number or IBAN between 10 and 34 characters
-  if (cleanNumber.length >= 10 && cleanNumber.length <= 34) {
-    return {
-      isValid: true,
-      isMastercard: true,
-      cleanNumber,
-      last4: cleanNumber.slice(-4),
-      cardBrand: "SadaPay Account",
-    };
-  }
-
-  return {
-    isValid: false,
-    isMastercard: false,
-    cleanNumber,
-    last4: cleanNumber.slice(-4),
-    error: "Invalid number. Please enter a valid SadaPay Card Number or IBAN.",
-  };
-}
-
 /**
  * Checks whether the specified user currently holds an active Pro subscription.
  * Safely handles missing columns or schema updates.

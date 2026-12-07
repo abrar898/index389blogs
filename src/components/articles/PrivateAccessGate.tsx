@@ -136,14 +136,14 @@ export function PrivateAccessGate({
                   </span>
                 </div>
                 <p className="text-xs text-slate-400 font-sans">
-                  No passcode needed. Subscribe with your <strong className="text-white">Mastercard</strong> (SadaPay, NayaPay, or bank debit) to unlock all restricted research, exploits & DOCX/PDF downloads immediately.
+                  No passcode needed. Subscribe with any <strong className="text-white">Visa or Mastercard</strong> (including SadaPay and NayaPay) to unlock all restricted research, exploits & DOCX/PDF downloads immediately.
                 </p>
                 <div className="flex items-center gap-3 pt-1 text-[11px] font-mono text-slate-400">
-                  <span className="text-[#9fef00] font-bold">$9/mo</span>
+                  <span className="text-[#9fef00] font-bold">$2/month</span>
                   <span>or</span>
-                  <span className="text-[#9fef00] font-bold">$89/yr (Save 18%)</span>
+                  <span className="text-[#9fef00] font-bold">$20/year</span>
                   <span>•</span>
-                  <span className="text-slate-300">Mastercard Only</span>
+                  <span className="text-slate-300">Visa &amp; Mastercard</span>
                 </div>
               </div>
 
@@ -151,7 +151,7 @@ export function PrivateAccessGate({
                 href={`/subscribe?returnUrl=/articles/${slug}`}
                 className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-gradient-to-r from-[#9fef00] to-[#77c400] hover:brightness-110 text-[#0b121e] font-bold text-xs font-mono uppercase tracking-wider text-center transition-all shadow-[0_0_20px_rgba(159,239,0,0.4)] whitespace-nowrap flex items-center justify-center gap-2"
               >
-                <span>Unlock with Mastercard &rarr;</span>
+                <span>Unlock Pro &rarr;</span>
               </Link>
             </div>
           </div>

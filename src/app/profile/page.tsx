@@ -101,7 +101,7 @@ export default async function ProfilePage() {
             <p className="text-xs text-[var(--foreground-muted)] font-sans">
               {subDetails.isSubscribed
                 ? `Active ${subDetails.plan === "YEARLY" ? "Yearly" : "Monthly"} Pass via ${subDetails.cardBrand || "Mastercard"} (•••• ${subDetails.cardLast4 || "Card"}). You have unrestricted access to all private writeups.`
-                : "You currently have a Free account. Upgrade to Pro with Mastercard to unlock all restricted lab walkthroughs and zero-day research."}
+                : "You currently have a Free account. Upgrade to Pro ($2/month) to unlock all restricted lab walkthroughs and zero-day research."}
             </p>
             {subDetails.isSubscribed && subDetails.expiresAt && (
               <div className="text-[11px] font-mono text-[var(--foreground-muted)] pt-1">
@@ -124,7 +124,7 @@ export default async function ProfilePage() {
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-[var(--htb-green)] to-[#77c400] text-white dark:text-[#0b121e] text-xs font-mono font-bold uppercase tracking-wider hover:brightness-110 transition-all shadow-[0_0_15px_rgba(159,239,0,0.3)] whitespace-nowrap"
               >
                 <Zap className="w-3.5 h-3.5 fill-current" />
-                <span>Unlock Pro with Mastercard ($9/mo)</span>
+                <span>Unlock Pro — $2/month</span>
               </Link>
             )}
           </div>
