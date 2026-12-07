@@ -19,6 +19,7 @@ import {
   Smartphone,
 } from "lucide-react";
 import { AdminTelemetrySection } from "@/components/admin/AdminTelemetrySection";
+import { approvePayment, rejectPayment } from "@/lib/payments";
 
 export const metadata = {
   title: "Admin Console & Platform Intelligence — CyberVault",
@@ -62,11 +63,20 @@ export default async function AdminDashboardPage() {
 
   let recentPayments: any[] = [];
   try {
-    recentPayments = await (db as any).subscriptionPayment.findMany({
-      take: 6,
-      orderBy: { createdAt: "desc" },
-      include: { user: true },
-    });
+    const [pending, recent] = await Promise.all([
+      (db as any).subscriptionPayment.findMany({
+        where: { status: "PENDING" },
+        orderBy: { createdAt: "asc" },
+        include: { user: true },
+      }),
+      (db as any).subscriptionPayment.findMany({
+        where: { status: { not: "PENDING" } },
+        take: 6,
+        orderBy: { createdAt: "desc" },
+        include: { user: true },
+      }),
+    ]);
+    recentPayments = [...pending, ...recent];
   } catch (e) {
     console.warn("Could not query subscription payments:", e);
   }
@@ -145,7 +155,7 @@ export default async function AdminDashboardPage() {
             </h2>
           </div>
           <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
-            <span>Beneficiary: <strong className="text-emerald-400">Muhammad Abrar Ahmad (03434021355)</strong></span>
+            <span>Confirm each payment against your SadaPay app before approving.</span>
           </div>
         </div>
 
@@ -175,7 +185,7 @@ export default async function AdminDashboardPage() {
                       <div className="text-[10px] text-slate-400">{p.user?.email}</div>
                     </td>
                     <td className="py-2.5 px-3">
-                      {p.paymentMethod === "SADAPAY_DIRECT" ? (
+                      {p.paymentMethod === "SADAPAY_DIRECT" || p.paymentMethod === "SADAPAY_LINK" ? (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-[#ff7051]/20 text-[#ff7051] border border-[#ff7051]/40">
                           <Smartphone className="w-3 h-3" /> SadaPay
                         </span>
@@ -189,7 +199,7 @@ export default async function AdminDashboardPage() {
                       {p.transactionId}
                     </td>
                     <td className="py-2.5 px-3 text-[11px] text-slate-300">
-                      {p.senderPhone ? `${p.senderPhone}${p.senderName ? ` (${p.senderName})` : ""}` : `Card •••• ${p.cardLast4 || "----"}`}
+                      {p.senderName || (p.cardLast4 ? `Card •••• ${p.cardLast4}` : "—")}
                     </td>
                     <td className="py-2.5 px-3">
                       <div className="font-bold text-slate-100">
@@ -201,9 +211,22 @@ export default async function AdminDashboardPage() {
                       {new Date(p.createdAt).toLocaleDateString()}
                     </td>
                     <td className="py-2.5 px-3 text-right">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 uppercase">
-                        {p.status}
-                      </span>
+                      {p.status === "PENDING" ? (
+                        <div className="inline-flex gap-1.5">
+                          <form action={approvePayment}>
+                            <input type="hidden" name="id" value={p.id} />
+                            <button className="px-2.5 py-1 rounded text-[10px] font-bold bg-[#9fef00] text-[#0b121e] hover:brightness-110">Approve</button>
+                          </form>
+                          <form action={rejectPayment}>
+                            <input type="hidden" name="id" value={p.id} />
+                            <button className="px-2.5 py-1 rounded text-[10px] font-bold border border-rose-500/50 text-rose-300 hover:bg-rose-500/10">Reject</button>
+                          </form>
+                        </div>
+                      ) : (
+                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold border uppercase ${p.status === "COMPLETED" ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40" : "bg-rose-500/15 text-rose-300 border-rose-500/40"}`}>
+                          {p.status}
+                        </span>
+                      )}
                     </td>
                   </tr>
                 ))}

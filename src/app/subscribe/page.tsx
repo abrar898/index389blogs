@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { Check, Minus, ShieldCheck, Zap, FileDown, Lock } from "lucide-react";
+import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/session";
 import { isUserSubscribed } from "@/lib/subscription";
 import { PLANS, checkoutUrls, formatPkr, formatUsd } from "@/lib/pricing";
@@ -33,25 +34,32 @@ const COMPARE: [string, boolean, boolean][] = [
 const FAQ = [
   {
     q: "How much is it in rupees?",
-    a: `${formatUsd(monthly.usd)} a month is about ${formatPkr(monthly.pkr)}. Your card is charged in USD, so your bank's exchange rate decides the exact rupee amount.`,
+    a: `${formatPkr(monthly.pkr)} a month (about ${formatUsd(monthly.usd)}). You pay in rupees on SadaPay's checkout, so Pakistani cards aren't charged for currency conversion.`,
   },
   {
     q: "Can I pay with SadaPay or NayaPay?",
-    a: "Yes. Both are Mastercard debit cards, so they work like any other Visa or Mastercard. Make sure online and international payments are turned on in the app.",
+    a: "Yes. Both are Mastercard debit cards, so they work like any other Visa or Mastercard. Just make sure online payments are turned on in your banking app.",
+  },
+  {
+    q: "How does paying work?",
+    a: "Tap Pay, complete the payment on SadaPay, then paste the transaction ID from your receipt back here. Pro switches on as soon as we confirm it — usually within a few hours.",
   },
   {
     q: "When do I get access?",
-    a: "As soon as the payment goes through. Private posts unlock on your account — just stay signed in.",
+    a: "As soon as your payment is confirmed. Private posts unlock on your account — just stay signed in.",
   },
   {
     q: "Is my card stored on this site?",
-    a: "No. You enter your card on the payment provider's secure checkout page; Index 389 never sees or stores your card number.",
+    a: "No. You pay on SadaPay's secure checkout page; Index 389 never sees or stores your card number.",
   },
 ];
 
 export default async function SubscribePage() {
   const currentUser = await getCurrentUser();
   const subscribed = await isUserSubscribed(currentUser?.id);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const claim = currentUser && !subscribed ? await (db as any).subscriptionPayment.findFirst({ where: { userId: currentUser.id, status: "PENDING" }, orderBy: { createdAt: "desc" } }).catch(() => null) : null;
+  const pending = claim ? { plan: claim.plan, reference: claim.transactionId } : null;
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-16 sm:space-y-20">
@@ -83,7 +91,7 @@ export default async function SubscribePage() {
           </div>
         </div>
 
-        <PlanPicker checkout={checkoutUrls()} isLoggedIn={!!currentUser} isSubscribed={subscribed} />
+        <PlanPicker checkout={checkoutUrls()} isLoggedIn={!!currentUser} isSubscribed={subscribed} pending={pending} />
       </section>
 
       {/* Free vs Pro */}
