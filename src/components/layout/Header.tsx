@@ -38,27 +38,26 @@ export async function Header() {
 
   return (
     <header className="site-header sticky top-0 z-50 w-full">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center gap-4 lg:gap-8">
         {/* Brand */}
         <Link href="/" className="flex items-center gap-2.5 group flex-shrink-0" aria-label="Index 389 home">
-          <span className="relative w-9 h-9 rounded-xl overflow-hidden ring-1 ring-white/10 header-logo group-hover:ring-[var(--htb-green)]/60 transition">
-            <Image src="/logo.png" alt="" width={36} height={36} className="w-full h-full object-cover" priority />
+          <span className="w-10 h-10 overflow-hidden mix-blend-lighten">
+            <Image src="/mark.png" alt="" width={36} height={36} className="w-full h-full object-cover" preload />
           </span>
           <span className="leading-none">
-            <span className="block font-semibold text-[15px] sm:text-base tracking-tight text-white">
-              Index <span className="text-[var(--htb-green)]">389</span>
+            <span className="block font-display text-3xl text-white">
+              index<span className="text-brand">389</span>
             </span>
-            <span className="hidden sm:block lg:hidden xl:block text-[11px] text-slate-400 mt-1">Security research &amp; write-ups</span>
           </span>
         </Link>
 
         <DesktopNav primary={primaryLinks} secondary={secondaryLinks} />
 
         {/* Actions */}
-        <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="flex items-center gap-2 flex-shrink-0 ml-auto">
           <Link href="/search" aria-label="Search" className="header-search hidden xl:flex">
             <Search className="w-4 h-4 text-slate-400" />
-            <span>Search…</span>
+            <span>Search</span>
             <kbd>/</kbd>
           </Link>
           <Link href="/search" aria-label="Search" className="header-icon-btn xl:hidden">
@@ -91,18 +90,18 @@ export async function Header() {
                 <Link
                   href="/profile"
                   title={user.name}
-                  className="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full ring-1 ring-white/10 hover:ring-[var(--htb-green)]/50 transition"
+                  className="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full ring-1 ring-white/10 hover:ring-brand/50 transition"
                 >
-                  <span className="w-7 h-7 rounded-full bg-[var(--htb-green)]/15 text-[var(--htb-green)] flex items-center justify-center text-sm font-semibold">
+                  <span className="w-7 h-7 rounded-full bg-brand/15 text-brand flex items-center justify-center text-sm font-semibold">
                     {user.name.charAt(0).toUpperCase()}
                   </span>
                   <span className="hidden xl:block max-w-[110px] truncate text-sm text-slate-200">{user.name}</span>
                   {isSubscribed && (
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[var(--htb-green)] text-[#0b121e]">PRO</span>
+                    <span className="text-[11px] font-bold px-1.5 py-0.5 bg-brand text-ground">PRO</span>
                   )}
                 </Link>
                 <form action="/api/auth/logout" method="POST">
-                  <button type="submit" title="Sign out" aria-label="Sign out" className="header-icon-btn hover:!text-[#ff6b8a]">
+                  <button type="submit" title="Sign out" aria-label="Sign out" className="header-icon-btn hover:!text-danger-soft">
                     <LogOut className="w-[18px] h-[18px]" />
                   </button>
                 </form>

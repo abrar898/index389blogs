@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { getContentAccess } from "@/lib/permissions/content-access";
 import { generateArticleDocx } from "@/lib/exports/docx-generator";
 
 export async function GET(req: NextRequest) {
@@ -19,6 +20,10 @@ export async function GET(req: NextRequest) {
     if (!article) {
       return new NextResponse("Article not found", { status: 404 });
     }
+
+    const access = await getContentAccess(article);
+    if (access === "hidden") return new NextResponse("Article not found", { status: 404 });
+    if (access === "locked") return new NextResponse("This article is private", { status: 403 });
 
     const buffer = await generateArticleDocx({
       title: article.title,

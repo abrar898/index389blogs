@@ -25,7 +25,7 @@ export default async function NewArticlePage() {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
       <Link
         href="/dashboard/articles"
-        className="inline-flex items-center gap-2 text-xs font-mono text-slate-400 hover:text-[#9fef00] transition-colors"
+        className="inline-flex items-center gap-2 text-xs text-slate-400 hover:text-brand transition-colors"
       >
         <ArrowLeft className="w-3.5 h-3.5" /> Back to Article Console
       </Link>

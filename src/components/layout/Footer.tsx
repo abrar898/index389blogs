@@ -40,11 +40,11 @@ export function Footer() {
           {/* Brand */}
           <div className="col-span-2 md:col-span-4 lg:col-span-2 space-y-4 max-w-sm">
             <Link href="/" className="inline-flex items-center gap-2.5">
-              <span className="w-9 h-9 rounded-xl overflow-hidden ring-1 ring-white/10">
-                <Image src="/logo.png" alt="" width={36} height={36} className="w-full h-full object-cover" />
+              <span className="w-10 h-10 overflow-hidden mix-blend-lighten">
+                <Image src="/mark.png" alt="" width={36} height={36} className="w-full h-full object-cover" />
               </span>
-              <span className="font-semibold text-base tracking-tight !text-white">
-                Index <span className="text-[var(--htb-green)]">389</span>
+              <span className="font-display text-3xl !text-white">
+                index<span className="text-brand">389</span>
               </span>
             </Link>
             <p className="text-sm leading-relaxed">
@@ -54,12 +54,12 @@ export function Footer() {
             <div className="flex items-center gap-3 pt-1">
               <Link
                 href="/api/rss"
-                className="inline-flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-full ring-1 ring-white/10 hover:ring-white/25"
+                className="inline-flex items-center gap-1.5 text-sm px-3 py-1.5 ring-1 ring-white/10 hover:ring-white/25"
               >
                 <Rss className="w-3.5 h-3.5" /> RSS feed
               </Link>
               <span className="inline-flex items-center gap-2 text-xs">
-                <span className="w-2 h-2 rounded-full bg-[var(--htb-green)] shadow-[0_0_8px_var(--htb-green)]" />
+                <span className="w-2 h-2 rounded-full bg-fix" />
                 All systems operational
               </span>
             </div>

@@ -63,27 +63,27 @@ export function BookmarkButton({ slug, title }: BookmarkButtonProps) {
       <button
         type="button"
         onClick={toggleBookmark}
-        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs font-mono transition-all ${
+        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs transition-all ${
           isBookmarked
-            ? "bg-[#9fef00]/15 border-[#9fef00] text-[#9fef00] font-bold shadow-[0_0_12px_rgba(159,239,0,0.2)]"
-            : "bg-[var(--surface)] border-[var(--surface-border)] text-[var(--foreground)] hover:border-[#9fef00]/60 hover:text-[#9fef00]"
+            ? "bg-brand/15 border-brand text-brand font-bold"
+            : "bg-[var(--surface)] border-[var(--surface-border)] text-[var(--foreground)] hover:border-brand/60 hover:text-brand"
         }`}
         title={isBookmarked ? "Remove Bookmark" : "Save for offline reading"}
       >
-        <Bookmark className={`w-3.5 h-3.5 ${isBookmarked ? "fill-[#9fef00]" : ""}`} />
+        <Bookmark className={`w-3.5 h-3.5 ${isBookmarked ? "fill-brand" : ""}`} />
         <span>{isBookmarked ? "Saved" : "Save"}</span>
       </button>
 
       <button
         type="button"
         onClick={shareArticle}
-        className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[var(--surface)] border border-[var(--surface-border)] text-xs text-[var(--foreground)] font-mono hover:border-[#9fef00]/60 hover:text-[#9fef00] transition-colors"
+        className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[var(--surface)] border border-[var(--surface-border)] text-xs text-[var(--foreground)] hover:border-brand/60 hover:text-brand transition-colors"
         title="Copy article link"
       >
         {copied ? (
           <>
-            <Check className="w-3.5 h-3.5 text-[#9fef00]" />
-            <span className="text-[#9fef00] font-bold">Copied!</span>
+            <Check className="w-3.5 h-3.5 text-fix" />
+            <span className="text-brand font-bold">Copied!</span>
           </>
         ) : (
           <>

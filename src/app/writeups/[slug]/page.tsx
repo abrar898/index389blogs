@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
-import { cookies } from "next/headers";
 import { db } from "@/lib/db";
+import { coverFor } from "@/lib/covers";
+import { Cover } from "@/components/listing/Cover";
 import { getCurrentUser } from "@/lib/auth/session";
 import { parseMarkdown } from "@/lib/markdown/renderer";
 import { prepareDoc } from "@/lib/markdown/doc";
@@ -10,7 +11,7 @@ import { OnThisPage, OnThisPageMobile } from "@/components/reading/OnThisPage";
 import { ShareCard, HelpfulCard, PrintButton } from "@/components/reading/ShareAndFeedback";
 import { Badge, LockedBadge, OsBadge, difficultyTone, humanize } from "@/components/listing/ListingUI";
 import { PrivateAccessGate } from "@/components/articles/PrivateAccessGate";
-import { isUserSubscribed } from "@/lib/subscription";
+import { getContentAccess } from "@/lib/permissions/content-access";
 import { WriteUpLikeButton } from "@/components/writeups/WriteUpLikeButton";
 import { BookmarkButton } from "@/components/articles/BookmarkButton";
 
@@ -22,14 +23,20 @@ export async function generateMetadata({
   const { slug } = await params;
   const writeup = await db.writeUp.findUnique({
     where: { slug },
-    select: { title: true, overview: true },
+    select: { title: true, overview: true, coverImage: true, status: true },
   });
 
-  if (!writeup) return { title: "Write-up Not Found | CyberVault" };
+  if (!writeup || writeup.status !== "PUBLISHED") return { title: "Write-up Not Found | CyberVault" };
+
+  const cover = coverFor(slug, writeup.coverImage);
 
   return {
     title: `${writeup.title} — Walkthrough`,
     description: writeup.overview,
+    ...(cover && {
+      openGraph: { title: writeup.title, description: writeup.overview, type: "article" as const, images: [cover] },
+      twitter: { card: "summary_large_image" as const, images: [cover] },
+    }),
   };
 }
 
@@ -57,38 +64,26 @@ export default async function WriteUpDetailPage({
   });
 
   const isPrivate = article?.visibility === "PRIVATE";
-  const isPrivilegedUser =
-    currentUser &&
-    (currentUser.role === "ADMIN" ||
-      currentUser.role === "EDITOR" ||
-      (currentUser.role === "AUTHOR" && currentUser.id === writeup.authorId));
-
-  const isSubscriber = await isUserSubscribed(currentUser?.id);
-  const hasAccess = isPrivilegedUser || isSubscriber;
-
-  if (isPrivate && !hasAccess) {
-    const cookieStore = await cookies();
-    const enteredPasscode = cookieStore.get(`access_code_${slug}`)?.value?.trim();
-    const validCodes = [
-      process.env.PRIVATE_ARTICLE_CODE || "IDX#389!OpSec_Vault9x",
-    ].map((c) => c.toLowerCase());
-
-    const isCodeValid =
-      enteredPasscode && validCodes.includes(enteredPasscode.toLowerCase());
-
-    if (!isCodeValid) {
-      return (
-        <PrivateAccessGate
-          articleTitle={writeup.title}
-          articleSummary={writeup.overview}
-          slug={writeup.slug}
-          isLoggedIn={!!currentUser}
-          userRole={currentUser?.role}
-        />
-      );
-    }
+  const access = await getContentAccess({
+    slug,
+    status: writeup.status,
+    visibility: article?.visibility ?? "PUBLIC",
+    authorId: writeup.authorId,
+  });
+  if (access === "hidden") notFound();
+  if (access === "locked") {
+    return (
+      <PrivateAccessGate
+        articleTitle={writeup.title}
+        articleSummary={writeup.overview}
+        slug={writeup.slug}
+        isLoggedIn={!!currentUser}
+        userRole={currentUser?.role}
+      />
+    );
   }
 
+  const cover = coverFor(writeup.slug, writeup.coverImage);
   const parsed = parseMarkdown(writeup.content);
   const { html, toc } = prepareDoc(parsed.html, parsed.toc, writeup.title);
 
@@ -184,13 +179,15 @@ export default async function WriteUpDetailPage({
             ]}
           />
 
+          {cover && <Cover src={cover} preload className="pixel" />}
+
           <div className="flex flex-wrap items-center gap-1.5">
             <Badge tone={difficultyTone(writeup.difficulty)}>{humanize(writeup.difficulty)}</Badge>
             <OsBadge os={writeup.os} />
             {isPrivate && <LockedBadge />}
           </div>
 
-          <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-tight leading-[1.12] text-[#9fef00]">
+          <h1 className="text-5xl lg:text-6xl leading-[0.92] text-white">
             {writeup.title}
           </h1>
 
@@ -202,7 +199,7 @@ export default async function WriteUpDetailPage({
             ]}
           />
 
-          <div className="flex flex-wrap items-center gap-2 pb-5 border-b border-[#1f3352]">
+          <div className="flex flex-wrap items-center gap-2 pb-5 border-b border-line">
             <WriteUpLikeButton
               writeupId={writeup.id}
               initialCount={initialLikesCount}
@@ -227,7 +224,7 @@ export default async function WriteUpDetailPage({
 
         <div className="article-prose" dangerouslySetInnerHTML={{ __html: html }} />
 
-        <div className="lg:hidden grid sm:grid-cols-2 gap-4 pt-6 border-t border-[#1f3352]">
+        <div className="lg:hidden grid sm:grid-cols-2 gap-4 pt-6 border-t border-line">
           <ShareCard path={path} title={writeup.title} />
           <HelpfulCard id={`writeup:${writeup.slug}`} />
         </div>
@@ -237,8 +234,8 @@ export default async function WriteUpDetailPage({
 }
 function SkillList({ label, items, accent }: { label: string; items: string[]; accent?: boolean }) {
   return (
-  <div className="p-4 rounded-xl border border-[#1f3352] bg-[#0f1a2b] space-y-2.5">
-    <p className={`text-xs font-bold uppercase tracking-wide ${accent ? "text-[#9fef00]" : "text-slate-400"}`}>{label}</p>
+  <div className="p-4 rounded-xl border border-line bg-panel space-y-2.5">
+    <p className={`text-xs font-bold uppercase tracking-wide ${accent ? "text-brand" : "text-slate-400"}`}>{label}</p>
     <div className="flex flex-wrap gap-1.5">
       {items.map((s) => (
         <span key={s} className="px-2 py-0.5 rounded-md border border-white/10 bg-white/[0.03] text-xs text-slate-300">

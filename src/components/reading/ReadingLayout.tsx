@@ -44,11 +44,11 @@ export function DocSidebar({ groups }: { groups: NavGroup[] }) {
       {groups.map((g) => (
         <details key={g.title} open className="group/nav">
           <summary className="flex items-center justify-between gap-2 px-2 py-1 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-            <span className="flex items-center gap-2 min-w-0 text-[13px] font-bold uppercase tracking-wide text-[#9fef00]">
+            <span className="flex items-center gap-2 min-w-0 text-[13px] font-bold text-white">
               <span className="flex-shrink-0">{g.icon}</span>
               <span className="truncate">{g.title}</span>
               {g.count !== undefined && (
-                <span className="flex-shrink-0 text-[11px] font-semibold px-1.5 rounded-full border border-white/15 text-slate-400">
+                <span className="flex-shrink-0 text-[11px] font-semibold px-1.5 border border-white/15 text-slate-400">
                   {g.count}
                 </span>
               )}
@@ -63,7 +63,7 @@ export function DocSidebar({ groups }: { groups: NavGroup[] }) {
                   aria-current={item.active ? "page" : undefined}
                   className={`flex items-center justify-between gap-3 px-2.5 py-1.5 rounded-lg text-sm transition-colors ${
                     item.active
-                      ? "bg-[#9fef00]/10 text-[#9fef00] font-medium"
+                      ? "bg-brand/10 text-brand font-medium"
                       : "text-slate-300 hover:text-white hover:bg-white/[0.04]"
                   }`}
                 >
@@ -76,8 +76,8 @@ export function DocSidebar({ groups }: { groups: NavGroup[] }) {
             ))}
           </ul>
           {g.more && (
-            <Link href={g.more.href} className="inline-block mt-1.5 px-2.5 text-xs text-slate-400 hover:text-[#9fef00]">
-              {g.more.label} →
+            <Link href={g.more.href} className="inline-block mt-1.5 px-2.5 text-xs text-slate-400 hover:text-brand">
+              {g.more.label}
             </Link>
           )}
         </details>
@@ -94,9 +94,9 @@ export function DocBreadcrumb({ crumbs }: { crumbs: { label: string; href?: stri
   return (
     <nav
       aria-label="Breadcrumb"
-      className="flex items-center gap-2 min-w-0 text-[13px] font-semibold uppercase tracking-wide overflow-hidden"
+      className="flex items-center gap-2 min-w-0 text-[13px] overflow-hidden"
     >
-      <Link href="/" aria-label="Home" className="flex-shrink-0 text-[#9fef00] hover:text-white">
+      <Link href="/" aria-label="Home" className="flex-shrink-0 text-brand hover:text-white">
         <Home className="w-4 h-4" />
       </Link>
       {crumbs.map((c, i) => {
@@ -105,7 +105,7 @@ export function DocBreadcrumb({ crumbs }: { crumbs: { label: string; href?: stri
           <span key={i} className={`flex items-center gap-2 ${last ? "min-w-0" : "flex-shrink-0"}`}>
             <ChevronRight className="w-3.5 h-3.5 flex-shrink-0 text-slate-500" />
             {c.href && !last ? (
-              <Link href={c.href} className="text-[#9fef00] hover:text-white whitespace-nowrap">
+              <Link href={c.href} className="text-brand hover:text-white whitespace-nowrap">
                 {c.label}
               </Link>
             ) : (

@@ -80,7 +80,7 @@ export function parseMarkdown(rawSource: string): MarkdownParseResult {
   renderer.heading = function ({ tokens, depth }) {
     const text = this.parser.parseInline(tokens);
     const id = slugify(text.replace(/<[^>]+>/g, ""));
-    return `<h${depth} id="${id}" class="heading-anchor group"><a href="#${id}" class="anchor-link opacity-0 group-hover:opacity-100 transition-opacity mr-2 text-[#9fef00]">#</a>${text}</h${depth}>`;
+    return `<h${depth} id="${id}" class="heading-anchor group"><a href="#${id}" class="anchor-link opacity-0 group-hover:opacity-100 transition-opacity mr-2 text-brand">#</a>${text}</h${depth}>`;
   };
 
   renderer.code = function ({ text, lang }) {
@@ -89,24 +89,24 @@ export function parseMarkdown(rawSource: string): MarkdownParseResult {
     const isMermaid = language.toLowerCase() === "mermaid";
 
     if (isMermaid) {
-      return `<div class="mermaid-diagram-container my-6 rounded-lg border border-[#1f3352] bg-[#0b121e] p-4">
-        <div class="flex items-center justify-between pb-2 mb-2 border-b border-[#1f3352] text-xs text-slate-400 font-mono">
-          <span class="text-[#9fef00] font-bold">MERMAID DIAGRAM</span>
+      return `<div class="mermaid-diagram-container my-6 rounded-lg border border-line bg-ground p-4">
+        <div class="flex items-center justify-between pb-2 mb-2 border-b border-line text-xs text-slate-400 font-mono">
+          <span class="text-brand font-bold">MERMAID DIAGRAM</span>
         </div>
-        <pre class="mermaid text-xs font-mono overflow-x-auto text-[#2de2e6]">${escapeHtml(text)}</pre>
+        <pre class="mermaid text-xs font-mono overflow-x-auto text-info">${escapeHtml(text)}</pre>
       </div>`;
     }
 
     const encodedCode = encodeURIComponent(text);
 
     return `
-      <div class="code-block-wrapper my-5 rounded-lg border border-[#1f3352] bg-[#0b121e] overflow-hidden group">
-        <div class="flex items-center justify-between px-4 py-2 border-b border-[#1f3352] bg-[#111d30] text-xs font-mono text-slate-400">
+      <div class="code-block-wrapper my-5 rounded-lg border border-line bg-ground overflow-hidden group">
+        <div class="flex items-center justify-between px-4 py-2 border-b border-line bg-panel text-xs font-mono text-slate-400">
           <span class="flex items-center gap-2">
-            ${isTerminal ? '<span class="inline-block w-2.5 h-2.5 rounded-full bg-[#9fef00] shadow-[0_0_8px_rgba(159,239,0,0.6)]"></span>' : '<span class="inline-block w-2.5 h-2.5 rounded-full bg-[#2de2e6] shadow-[0_0_8px_rgba(45,226,230,0.6)]"></span>'}
+            ${isTerminal ? '<span class="inline-block w-2.5 h-2.5 rounded-full bg-warn"></span>' : '<span class="inline-block w-2.5 h-2.5 rounded-full bg-info"></span>'}
             <span class="uppercase tracking-wider font-semibold text-slate-200">${language}</span>
           </span>
-          <button class="copy-code-btn px-2 py-1 rounded bg-[#0b121e] border border-[#1f3352] hover:border-[#9fef00] text-slate-300 hover:text-[#9fef00] transition-colors text-xs flex items-center gap-1" data-code="${encodedCode}">
+          <button class="copy-code-btn px-2 py-1 rounded bg-ground border border-line hover:border-brand text-slate-300 hover:text-brand transition-colors text-xs flex items-center gap-1" data-code="${encodedCode}">
             Copy
           </button>
         </div>

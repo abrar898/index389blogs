@@ -49,12 +49,12 @@ export default async function EditArticlePage({
       <div className="flex items-center justify-between pb-2">
         <Link
           href="/dashboard/articles"
-          className="inline-flex items-center gap-2 text-xs font-mono text-slate-400 hover:text-[#9fef00] transition-colors"
+          className="inline-flex items-center gap-2 text-xs text-slate-400 hover:text-brand transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Back to Articles
         </Link>
 
-        <span className="text-xs font-mono text-zinc-500 flex items-center gap-1">
+        <span className="text-xs font-mono text-slate-500 flex items-center gap-1">
           <History className="w-3.5 h-3.5" /> {article.revisions.length} Revisions Recorded
         </span>
       </div>

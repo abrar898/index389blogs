@@ -144,9 +144,9 @@ export default async function SearchPage({
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
       {/* Search Header Form */}
       <div className="space-y-4">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-100 font-mono tracking-tight flex items-center gap-2">
-          <Search className="w-6 h-6 text-[#9fef00]" />
-          GLOBAL REPOSITORY SEARCH
+        <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-100 flex items-center gap-2">
+          <Search className="w-6 h-6 text-brand" />
+          Search
         </h1>
 
         <form method="GET" className="relative flex items-center gap-2">
@@ -156,11 +156,11 @@ export default async function SearchPage({
             defaultValue={query}
             placeholder="Search CVE identifiers, tools, exploit techniques, commands, walkthroughs..."
             autoFocus
-            className="w-full px-5 py-3 rounded-xl bg-[#0b121e] border border-[#1f3352] text-sm font-mono text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-[#9fef00] shadow-inner"
+            className="w-full px-5 py-3 rounded-xl bg-ground border border-line text-sm font-mono text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-brand shadow-inner"
           />
           <button
             type="submit"
-            className="px-6 py-3 rounded-xl bg-[#9fef00] hover:bg-[#b0ff1a] text-[#0b121e] font-bold text-xs font-mono uppercase tracking-wider transition-colors shadow-[0_0_15px_rgba(159,239,0,0.3)]"
+            className="px-6 py-3 rounded-xl bg-brand hover:bg-brand-hover text-ground font-bold text-xs uppercase tracking-wider transition-colors"
           >
             Search
           </button>
@@ -169,7 +169,7 @@ export default async function SearchPage({
 
       {/* Content Type Filter */}
       {query && (
-        <div className="flex flex-wrap items-center gap-2 text-xs font-mono pb-2 border-b border-[#1f3352]">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-mono pb-2 border-b border-line">
           {contentTypes.map((ct) => {
             const isSelected = (!type && ct.value === "all") || type === ct.value;
             return (
@@ -178,8 +178,8 @@ export default async function SearchPage({
                 href={`/search?q=${encodeURIComponent(query)}&type=${ct.value}`}
                 className={`px-3 py-1.5 rounded-lg border transition-colors ${
                   isSelected
-                    ? "bg-[#9fef00]/15 border-[#9fef00] text-[#9fef00] font-bold"
-                    : "bg-[#111d30] border-[#1f3352] text-slate-400 hover:text-white hover:border-slate-500"
+                    ? "bg-brand/15 border-brand text-brand font-bold"
+                    : "bg-panel border-line text-slate-400 hover:text-white hover:border-slate-500"
                 }`}
               >
                 {ct.label}
@@ -192,19 +192,19 @@ export default async function SearchPage({
       {/* Results */}
       {query ? (
         <div className="space-y-6">
-          <p className="text-xs font-mono text-slate-500">
+          <p className="text-xs text-slate-500">
             Found {totalResults} result{totalResults === 1 ? "" : "s"} for "{query}"
           </p>
 
           {/* Articles */}
           {articles.length > 0 && (
             <div className="space-y-3">
-              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                <FileText className="w-3.5 h-3.5 text-[#9fef00]" /> Articles & Tutorials
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                <FileText className="w-3.5 h-3.5 text-brand" /> Articles & Tutorials
               </h3>
               {articles.map((a) => (
-                <div key={a.id} className="p-4 rounded-lg border border-[#1f3352] bg-[#111d30]/70 hover:border-[#9fef00]/40 transition-colors space-y-1">
-                  <Link href={`/articles/${a.slug}`} className="text-sm font-bold text-slate-100 hover:text-[#9fef00] transition-colors">
+                <div key={a.id} className="p-4 rounded-lg border border-line bg-panel/70 hover:border-brand/40 transition-colors space-y-1">
+                  <Link href={`/articles/${a.slug}`} className="text-sm font-bold text-slate-100 hover:text-brand transition-colors">
                     {a.title}
                   </Link>
                   <p className="text-xs text-slate-400 line-clamp-2">{a.summary}</p>
@@ -216,18 +216,18 @@ export default async function SearchPage({
           {/* CVEs */}
           {cves.length > 0 && (
             <div className="space-y-3">
-              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                <ShieldAlert className="w-3.5 h-3.5 text-[#ff3366]" /> Vulnerability Advisories
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                <ShieldAlert className="w-3.5 h-3.5 text-danger" /> Vulnerability Advisories
               </h3>
               {cves.map((c) => (
-                <div key={c.id} className="p-4 rounded-lg border border-[#1f3352] bg-[#111d30]/70 hover:border-[#ff3366]/40 transition-colors flex items-center justify-between">
+                <div key={c.id} className="p-4 rounded-lg border border-line bg-panel/70 hover:border-danger/40 transition-colors flex items-center justify-between">
                   <div>
-                    <Link href={`/vulnerabilities/${c.cveId}`} className="text-sm font-mono font-bold text-[#9fef00] hover:underline">
+                    <Link href={`/vulnerabilities/${c.cveId}`} className="text-sm font-bold text-brand hover:underline">
                       {c.cveId}: {c.title}
                     </Link>
                     <p className="text-xs text-slate-400 line-clamp-1">{c.summary}</p>
                   </div>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#ff3366]/15 text-[#ff3366] border border-[#ff3366]/40">
+                  <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-danger/15 text-danger border border-danger/40">
                     CVSS {c.cvssScore.toFixed(1)}
                   </span>
                 </div>
@@ -238,17 +238,17 @@ export default async function SearchPage({
           {/* Write-ups */}
           {writeups.length > 0 && (
             <div className="space-y-3">
-              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                <Flag className="w-3.5 h-3.5 text-[#9fef00]" /> Lab Write-ups
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                <Flag className="w-3.5 h-3.5 text-brand" /> Lab Write-ups
               </h3>
               {writeups.map((w) => (
-                <div key={w.id} className="p-4 rounded-lg border border-[#1f3352] bg-[#111d30]/70 hover:border-[#9fef00]/40 transition-colors space-y-1">
-                  <div className="flex items-center gap-2 text-[10px] font-mono">
-                    <span className="text-[#9fef00] uppercase font-bold">{w.platform}</span>
+                <div key={w.id} className="p-4 rounded-lg border border-line bg-panel/70 hover:border-brand/40 transition-colors space-y-1">
+                  <div className="flex items-center gap-2 text-[11px] font-mono">
+                    <span className="text-brand uppercase font-bold">{w.platform}</span>
                     <span className="text-slate-500">•</span>
                     <span className="text-slate-300">{w.difficulty}</span>
                   </div>
-                  <Link href={`/writeups/${w.slug}`} className="text-sm font-bold text-slate-100 hover:text-[#9fef00] transition-colors">
+                  <Link href={`/writeups/${w.slug}`} className="text-sm font-bold text-slate-100 hover:text-brand transition-colors">
                     {w.title}
                   </Link>
                   <p className="text-xs text-slate-400 line-clamp-1">{w.overview}</p>
@@ -260,14 +260,14 @@ export default async function SearchPage({
           {/* Knowledge Base */}
           {kbDocs.length > 0 && (
             <div className="space-y-3">
-              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                <BookOpen className="w-3.5 h-3.5 text-[#9fef00]" /> Knowledge Base Notes
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                <BookOpen className="w-3.5 h-3.5 text-brand" /> Knowledge Base Notes
               </h3>
               {kbDocs.map((doc) => (
-                <div key={doc.id} className="p-4 rounded-lg border border-[#1f3352] bg-[#111d30]/70 hover:border-[#9fef00]/40 transition-colors flex items-center justify-between">
+                <div key={doc.id} className="p-4 rounded-lg border border-line bg-panel/70 hover:border-brand/40 transition-colors flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] font-mono text-[#9fef00] block">{doc.folder} / {doc.category}</span>
-                    <Link href={`/knowledge/${doc.slug}`} className="text-sm font-bold text-slate-100 hover:text-[#9fef00]">
+                    <span className="text-[11px] font-mono text-brand block">{doc.folder} / {doc.category}</span>
+                    <Link href={`/knowledge/${doc.slug}`} className="text-sm font-bold text-slate-100 hover:text-brand">
                       {doc.title}
                     </Link>
                   </div>
@@ -278,23 +278,23 @@ export default async function SearchPage({
           )}
 
           {totalResults === 0 && (
-            <div className="p-12 text-center rounded-xl border border-[#1f3352] bg-[#111d30]/40 font-mono text-xs text-slate-400">
+            <div className="p-12 text-center rounded-xl border border-line bg-panel/40 font-mono text-xs text-slate-400">
               No results found matching "{query}". Try checking CVE IDs or alternative keywords.
             </div>
           )}
         </div>
       ) : (
-        <div className="p-12 text-center rounded-xl border border-[#1f3352] bg-[#111d30]/40 space-y-3">
-          <p className="text-xs font-mono text-slate-400">
+        <div className="p-12 text-center rounded-xl border border-line bg-panel/40 space-y-3">
+          <p className="text-xs text-slate-400">
             Type any query above to perform deep full-text search across all published technical intelligence.
           </p>
           <div className="flex flex-wrap justify-center gap-2 text-xs font-mono pt-2">
             <span className="text-slate-500">Popular queries:</span>
-            <Link href="/search?q=Linux" className="text-[#9fef00] hover:underline">Linux</Link>
-            <Link href="/search?q=Kerberos" className="text-[#9fef00] hover:underline">Kerberos</Link>
-            <Link href="/search?q=CVE-2026" className="text-[#9fef00] hover:underline">CVE-2026</Link>
-            <Link href="/search?q=SUID" className="text-[#9fef00] hover:underline">SUID</Link>
-            <Link href="/search?q=Deserialization" className="text-[#9fef00] hover:underline">Deserialization</Link>
+            <Link href="/search?q=Linux" className="text-brand hover:underline">Linux</Link>
+            <Link href="/search?q=Kerberos" className="text-brand hover:underline">Kerberos</Link>
+            <Link href="/search?q=CVE-2026" className="text-brand hover:underline">CVE-2026</Link>
+            <Link href="/search?q=SUID" className="text-brand hover:underline">SUID</Link>
+            <Link href="/search?q=Deserialization" className="text-brand hover:underline">Deserialization</Link>
           </div>
         </div>
       )}

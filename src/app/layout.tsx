@@ -1,18 +1,24 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Instrument_Sans, Jersey_15 } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CopyCodeListener } from "@/components/articles/CopyCodeButton";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const body = Instrument_Sans({
+  variable: "--font-body",
   subsets: ["latin"],
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+const pixel = Jersey_15({
+  weight: "400",
+  variable: "--font-pixel",
   subsets: ["latin"],
 });
 
@@ -58,11 +64,12 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`dark ${geistSans.variable} ${geistMono.variable} h-full`}
+      className={`dark ${body.variable} ${geistMono.variable} ${pixel.variable} h-full`}
     >
-      <body className="min-h-full flex flex-col bg-[#0b121e] text-[#a4b1cd] antialiased selection:bg-[#9fef00]/25 selection:text-[#9fef00]">
+      <body className="min-h-full flex flex-col bg-ground text-slate-300 antialiased">
+        <div className="read-progress" aria-hidden />
         <CopyCodeListener />
-        <Suspense fallback={<div className="h-16 border-b border-[#1f3352] bg-[#0b121e]" />}>
+        <Suspense fallback={<div className="h-16 border-b border-line bg-ground" />}>
           <Header />
         </Suspense>
         <main className="flex-1">{children}</main>

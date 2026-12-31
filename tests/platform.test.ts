@@ -15,6 +15,7 @@ import {
   slugify,
   calculateReadingTime,
 } from "../src/lib/markdown/renderer";
+import { resolveContentAccess } from "../src/lib/permissions/content-access";
 import { generateArticleDocx } from "../src/lib/exports/docx-generator";
 
 describe("CyberVault Security Platform Test Suite", () => {
@@ -185,6 +186,31 @@ Requires unprivileged user namespace activation.
       // Word documents start with standard PK zip magic bytes (0x50, 0x4B)
       assert.equal(docxBuffer[0], 0x50);
       assert.equal(docxBuffer[1], 0x4b);
+    });
+  });
+
+  describe("Private and draft content access", () => {
+    const base = { status: "PUBLISHED", visibility: "PRIVATE", authorId: "a1" };
+    const draft = { ...base, status: "DRAFT" };
+    const owner = { id: "a1", role: "AUTHOR" };
+
+    it("should show drafts only to their author and staff", () => {
+      assert.equal(resolveContentAccess({ ...draft }), "hidden");
+      assert.equal(resolveContentAccess({ ...draft, user: { id: "r1", role: "READER" }, isSubscriber: true }), "hidden");
+      assert.equal(resolveContentAccess({ ...draft, user: { id: "a2", role: "AUTHOR" } }), "hidden");
+      assert.equal(resolveContentAccess({ ...draft, enteredCode: "x", validCode: "x" }), "hidden");
+      assert.equal(resolveContentAccess({ ...draft, user: owner }), "full");
+      assert.equal(resolveContentAccess({ ...draft, user: { id: "z", role: "ADMIN" } }), "full");
+    });
+
+    it("should lock private content unless subscribed or given the right code", () => {
+      assert.equal(resolveContentAccess({ ...base }), "locked");
+      assert.equal(resolveContentAccess({ ...base, isSubscriber: true }), "full");
+      assert.equal(resolveContentAccess({ ...base, enteredCode: "Code ", validCode: "code" }), "full");
+      assert.equal(resolveContentAccess({ ...base, enteredCode: "wrong", validCode: "code" }), "locked");
+      assert.equal(resolveContentAccess({ ...base, enteredCode: "", validCode: "" }), "locked");
+      assert.equal(resolveContentAccess({ ...base, enteredCode: "undefined", validCode: undefined }), "locked");
+      assert.equal(resolveContentAccess({ ...base, visibility: "PUBLIC" }), "full");
     });
   });
 });

@@ -48,24 +48,24 @@ export function PrivateAccessGate({
       <div className="mb-6">
         <Link
           href="/articles"
-          className="inline-flex items-center gap-2 text-xs font-mono text-slate-400 hover:text-[#9fef00] transition-colors"
+          className="inline-flex items-center gap-2 text-xs text-slate-400 hover:text-brand transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Back to Articles
         </Link>
       </div>
 
-      <div className="rounded-2xl border border-[#1f3352] bg-[#111d30]/90 backdrop-blur-md p-8 sm:p-10 shadow-2xl relative overflow-hidden">
+      <div className="rounded-2xl border border-line bg-panel/90 backdrop-blur-md p-8 sm:p-10 shadow-2xl relative overflow-hidden">
         {/* Ambient glow accent */}
-        <div className="absolute top-0 right-0 w-64 h-64 bg-[#9fef00]/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20"></div>
+        <div className="absolute top-0 right-0 w-64 h-64 bg-brand/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20"></div>
 
         <div className="relative space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-amber-500/40 bg-amber-500/10 text-amber-400 text-xs font-mono font-bold">
+          <div className="inline-flex items-center gap-2 px-3 py-1 border border-amber-500/40 bg-amber-500/10 text-amber-400 text-xs font-mono font-bold">
             <Lock className="w-3.5 h-3.5" />
             <span>RESTRICTED PUBLICATION / PRIVATE ACCESS</span>
           </div>
 
           <div className="space-y-2">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-100 font-mono tracking-tight leading-tight">
+            <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-100 leading-none">
               {articleTitle}
             </h1>
             {articleSummary && (
@@ -75,9 +75,9 @@ export function PrivateAccessGate({
             )}
           </div>
 
-          <div className="p-4 rounded-xl bg-[#0b121e] border border-[#1f3352] space-y-2">
+          <div className="p-4 rounded-xl bg-ground border border-line space-y-2">
             <div className="flex items-center gap-2 text-xs font-mono text-slate-300 font-bold">
-              <KeyRound className="w-4 h-4 text-[#9fef00]" />
+              <KeyRound className="w-4 h-4 text-brand" />
               <span>Enter Access Code to View Full Writeup</span>
             </div>
             <p className="text-xs text-slate-400 font-sans">
@@ -86,8 +86,8 @@ export function PrivateAccessGate({
           </div>
 
           {error && (
-            <div className="p-3 rounded-lg bg-[#ff3366]/15 border border-[#ff3366]/40 text-[#ff3366] text-xs font-mono flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-[#ff3366] flex-shrink-0" />
+            <div className="p-3 rounded-lg bg-danger/15 border border-danger/40 text-danger text-xs font-mono flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-danger flex-shrink-0" />
               <span>{error}</span>
             </div>
           )}
@@ -96,7 +96,7 @@ export function PrivateAccessGate({
             <div className="space-y-1.5">
               <label
                 htmlFor="access-code-input"
-                className="block text-xs font-mono text-slate-300 font-semibold"
+                className="block text-xs text-slate-300 font-semibold"
               >
                 Access Code / Passphrase
               </label>
@@ -106,8 +106,8 @@ export function PrivateAccessGate({
                   type="password"
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
-                  placeholder="Enter code (e.g. HTB, cybervault, or custom code)..."
-                  className="w-full px-4 py-3 rounded-lg bg-[#0b121e] border border-[#1f3352] text-sm font-mono text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-[#9fef00] transition-colors"
+                  placeholder="Your access code"
+                  className="w-full px-4 py-3 rounded-lg bg-ground border border-line text-sm font-mono text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-brand transition-colors"
                   autoFocus
                 />
               </div>
@@ -116,7 +116,7 @@ export function PrivateAccessGate({
             <button
               type="submit"
               disabled={submitting}
-              className="w-full sm:w-auto px-6 py-2.5 rounded-lg bg-[#9fef00] hover:bg-[#b0ff1a] text-[#0b121e] font-bold text-xs font-mono uppercase tracking-wider transition-colors shadow-[0_0_15px_rgba(159,239,0,0.3)] flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full sm:w-auto px-6 py-2.5 rounded-lg bg-brand hover:bg-brand-hover text-ground font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
             >
               <ShieldCheck className="w-4 h-4" />
               <span>{submitting ? "Unlocking..." : "Unlock Writeup"}</span>
@@ -124,11 +124,11 @@ export function PrivateAccessGate({
           </form>
 
           {/* Pro Operator VIP Mastercard Subscription Option */}
-          <div className="relative overflow-hidden rounded-xl border border-[#9fef00]/30 bg-gradient-to-r from-[#0d1c2b] via-[#0f2538] to-[#0d1c2b] p-5 shadow-lg">
+          <div className="relative overflow-hidden rounded-xl border border-brand/30 bg-gradient-to-r from-panel via-card to-panel p-5 shadow-lg">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#9fef00] text-[#0b121e] uppercase">
+                  <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-brand text-ground uppercase">
                     Pro Operator
                   </span>
                   <span className="text-xs font-mono font-semibold text-slate-200">
@@ -139,9 +139,9 @@ export function PrivateAccessGate({
                   No passcode needed. Subscribe with any <strong className="text-white">Visa or Mastercard</strong> (including SadaPay and NayaPay) to unlock all restricted research, exploits & DOCX/PDF downloads immediately.
                 </p>
                 <div className="flex items-center gap-3 pt-1 text-[11px] font-mono text-slate-400">
-                  <span className="text-[#9fef00] font-bold">$2/month</span>
+                  <span className="text-brand font-bold">$2/month</span>
                   <span>or</span>
-                  <span className="text-[#9fef00] font-bold">$20/year</span>
+                  <span className="text-brand font-bold">$20/year</span>
                   <span>•</span>
                   <span className="text-slate-300">Visa &amp; Mastercard</span>
                 </div>
@@ -149,7 +149,7 @@ export function PrivateAccessGate({
 
               <Link
                 href={`/subscribe?returnUrl=/articles/${slug}`}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-gradient-to-r from-[#9fef00] to-[#77c400] hover:brightness-110 text-[#0b121e] font-bold text-xs font-mono uppercase tracking-wider text-center transition-all shadow-[0_0_20px_rgba(159,239,0,0.4)] whitespace-nowrap flex items-center justify-center gap-2"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-gradient-to-r from-brand to-brand-hover hover:brightness-110 text-ground font-bold text-xs uppercase tracking-wider text-center transition-all whitespace-nowrap flex items-center justify-center gap-2"
               >
                 <span>Unlock Pro &rarr;</span>
               </Link>
@@ -157,18 +157,18 @@ export function PrivateAccessGate({
           </div>
 
           {/* Admin / login helper note */}
-          <div className="pt-4 border-t border-[#1f3352] flex flex-wrap items-center justify-between text-xs font-mono text-slate-400 gap-2">
+          <div className="pt-4 border-t border-line flex flex-wrap items-center justify-between text-xs font-mono text-slate-400 gap-2">
             <span>
               Are you an Admin or Author?
             </span>
             {isLoggedIn ? (
               <span className="text-slate-300">
-                Logged in as <span className="text-[#9fef00] font-bold">{userRole}</span>
+                Logged in as <span className="text-brand font-bold">{userRole}</span>
               </span>
             ) : (
               <Link
                 href={`/login?redirectTo=/articles/${slug}`}
-                className="text-[#9fef00] hover:underline font-bold"
+                className="text-brand hover:underline font-bold"
               >
                 Sign in to Admin Console &rarr;
               </Link>
