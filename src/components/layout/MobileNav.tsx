@@ -86,7 +86,7 @@ export function MobileNav({ user, isSubscribed, navLinks }: MobileNavProps) {
       >
         <div className="flex items-center justify-between px-5 h-16 border-b border-white/10 flex-shrink-0">
           <span className="font-semibold text-white tracking-tight">
-            Index <span className="text-[var(--htb-green)]">389</span>
+            index<span className="text-brand">389</span>
           </span>
           <button type="button" onClick={close} aria-label="Close menu" className="header-icon-btn">
             <X className="w-5 h-5" />
@@ -95,7 +95,7 @@ export function MobileNav({ user, isSubscribed, navLinks }: MobileNavProps) {
 
         <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-5 space-y-6">
           <Link href="/search" onClick={close} className="header-search w-full">
-            <Search className="w-4 h-4 text-[var(--htb-green)]" />
+            <Search className="w-4 h-4 text-brand" />
             <span>Search articles, CVEs, write-ups…</span>
           </Link>
 
@@ -139,7 +139,7 @@ export function MobileNav({ user, isSubscribed, navLinks }: MobileNavProps) {
           {user ? (
             <div className="space-y-3">
               <Link href="/profile" onClick={close} className="flex items-center gap-3 min-w-0">
-                <span className="w-9 h-9 rounded-full bg-[var(--htb-green)]/15 text-[var(--htb-green)] flex items-center justify-center font-semibold flex-shrink-0">
+                <span className="w-9 h-9 rounded-full bg-brand/15 text-brand flex items-center justify-center font-semibold flex-shrink-0">
                   {user.name.charAt(0).toUpperCase()}
                 </span>
                 <span className="min-w-0">
@@ -162,7 +162,7 @@ export function MobileNav({ user, isSubscribed, navLinks }: MobileNavProps) {
                   <User className="w-4 h-4" /> Profile
                 </Link>
                 <form action="/api/auth/logout" method="POST">
-                  <button type="submit" className="btn-ghost-dark w-full justify-center text-[#ff6b8a]">
+                  <button type="submit" className="btn-ghost-dark w-full justify-center text-danger-soft">
                     <LogOut className="w-4 h-4" /> Sign out
                   </button>
                 </form>

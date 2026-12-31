@@ -62,23 +62,23 @@ export default async function CVEDetailPage({
       {/* Back button */}
       <Link
         href="/vulnerabilities"
-        className="inline-flex items-center gap-2 text-xs font-mono text-slate-400 hover:text-[#9fef00] transition-colors"
+        className="inline-flex items-center gap-2 text-xs text-slate-400 hover:text-brand transition-colors"
       >
         <ArrowLeft className="w-3.5 h-3.5" /> Back to Vulnerability Tracker
       </Link>
 
       {/* Hero Header */}
-      <header className="p-6 rounded-2xl border border-[#1f3352] bg-[#111d30]/90 shadow-xl space-y-4">
+      <header className="p-6 rounded-2xl border border-line bg-panel/90 shadow-xl space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="text-2xl font-mono font-extrabold text-[#9fef00]">
+            <span className="text-2xl font-mono font-extrabold text-brand">
               {cve.cveId}
             </span>
             <span
               className={`px-3 py-1 rounded text-xs font-mono font-bold ${
                 cve.severity === "CRITICAL"
-                  ? "bg-[#ff3366]/15 border border-[#ff3366]/40 text-[#ff3366]"
-                  : "bg-[#ff8400]/15 border border-[#ff8400]/40 text-[#ff8400]"
+                  ? "bg-danger/15 border border-danger/40 text-danger"
+                  : "bg-warn/15 border border-warn/40 text-warn"
               }`}
             >
               CVSS {cve.cvssScore.toFixed(1)} {cve.severity}
@@ -87,76 +87,76 @@ export default async function CVEDetailPage({
 
           <div className="flex items-center gap-2">
             {cve.knownExploited && (
-              <span className="px-2.5 py-1 rounded text-xs font-mono font-semibold bg-[#ff3366]/20 border border-[#ff3366]/50 text-[#ff3366]">
+              <span className="px-2.5 py-1 rounded text-xs font-mono font-semibold bg-danger/20 border border-danger/50 text-danger">
                 ACTIVE IN THE WILD
               </span>
             )}
             {cve.patchAvailable ? (
-              <span className="px-2.5 py-1 rounded text-xs font-mono font-semibold bg-[#9fef00]/15 border border-[#9fef00]/40 text-[#9fef00] flex items-center gap-1">
+              <span className="px-2.5 py-1 rounded text-xs font-mono font-semibold bg-fix/15 border border-fix/40 text-fix flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5" /> PATCH AVAILABLE
               </span>
             ) : (
-              <span className="px-2.5 py-1 rounded text-xs font-mono font-semibold bg-[#ff8400]/15 border border-[#ff8400]/40 text-[#ff8400] flex items-center gap-1">
+              <span className="px-2.5 py-1 rounded text-xs font-mono font-semibold bg-warn/15 border border-warn/40 text-warn flex items-center gap-1">
                 <AlertOctagon className="w-3.5 h-3.5" /> ZERO-DAY / UNPATCHED
               </span>
             )}
           </div>
         </div>
 
-        <h1 className="text-2xl sm:text-3xl font-bold text-slate-100 leading-tight">
+        <h1 className="text-4xl sm:text-5xl font-bold text-slate-100 leading-none">
           {cve.title}
         </h1>
 
         <p className="text-sm text-slate-400 leading-relaxed font-sans">{cve.summary}</p>
 
-        <div className="flex flex-wrap items-center gap-6 pt-3 border-t border-[#1f3352] text-xs font-mono text-slate-400">
-          <span>Published: {new Date(cve.publishedAt).toLocaleDateString()}</span>
+        <div className="flex flex-wrap items-center gap-6 pt-3 border-t border-line text-xs font-mono text-slate-400">
+          <span>Published: {new Date(cve.publishedAt).toLocaleDateString("en-US")}</span>
           <span>Analyst: {cve.author.name}</span>
           {cve.cvssVector && (
-            <span className="text-[#2de2e6]/90">Vector: {cve.cvssVector}</span>
+            <span className="text-info/90">Vector: {cve.cvssVector}</span>
           )}
         </div>
       </header>
 
       {/* Affected Software Matrix */}
-      <section className="p-6 rounded-xl border border-[#1f3352] bg-[#111d30]/60 space-y-4">
-        <h2 className="text-sm font-mono font-bold uppercase text-slate-200 tracking-wider">
+      <section className="p-6 rounded-xl border border-line bg-panel/60 space-y-4">
+        <h2 className="text-sm font-bold uppercase text-slate-200 tracking-wider">
           Affected Software & Scope
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-mono">
-          <div className="p-3 rounded-lg bg-[#0b121e] border border-[#1f3352]">
+          <div className="p-3 rounded-lg bg-ground border border-line">
             <span className="text-slate-500 block mb-1">AFFECTED PRODUCT</span>
             <span className="text-slate-200 font-bold">{cve.affectedProducts}</span>
           </div>
-          <div className="p-3 rounded-lg bg-[#0b121e] border border-[#1f3352]">
+          <div className="p-3 rounded-lg bg-ground border border-line">
             <span className="text-slate-500 block mb-1">VULNERABLE VERSIONS</span>
-            <span className="text-[#ff3366]">{cve.affectedVersions}</span>
+            <span className="text-danger">{cve.affectedVersions}</span>
           </div>
-          <div className="p-3 rounded-lg bg-[#0b121e] border border-[#1f3352]">
+          <div className="p-3 rounded-lg bg-ground border border-line">
             <span className="text-slate-500 block mb-1">FIXED IN VERSION</span>
-            <span className="text-[#9fef00]">{cve.fixedVersions || "None announced"}</span>
+            <span className="text-fix">{cve.fixedVersions || "None announced"}</span>
           </div>
         </div>
       </section>
 
       {/* Technical Description */}
-      <section className="p-6 rounded-xl border border-[#1f3352] bg-[#111d30]/60 space-y-3">
-        <h2 className="text-sm font-mono font-bold uppercase text-slate-200 tracking-wider">
+      <section className="p-6 rounded-xl border border-line bg-panel/60 space-y-3">
+        <h2 className="text-sm font-bold uppercase text-slate-200 tracking-wider">
           Technical Root Cause
         </h2>
-        <p className="text-xs text-slate-300 leading-relaxed font-mono whitespace-pre-wrap">
+        <p className="text-xs text-slate-300 leading-relaxed whitespace-pre-wrap">
           {cve.technicalDescription}
         </p>
       </section>
 
       {/* Detection & SIEM Rules */}
       {cve.detectionRules && (
-        <section className="p-6 rounded-xl border border-[#1f3352] bg-[#111d30]/60 space-y-3">
-          <h2 className="text-sm font-mono font-bold uppercase text-slate-200 tracking-wider flex items-center gap-2">
-            <Terminal className="w-4 h-4 text-[#9fef00]" />
+        <section className="p-6 rounded-xl border border-line bg-panel/60 space-y-3">
+          <h2 className="text-sm font-bold uppercase text-slate-200 tracking-wider flex items-center gap-2">
+            <Terminal className="w-4 h-4 text-brand" />
             Detection Logic (Snort / Suricata / Sigma)
           </h2>
-          <div className="p-4 rounded-lg bg-[#070b12] border border-[#1f3352] font-mono text-xs text-[#9fef00] overflow-x-auto">
+          <div className="p-4 rounded-lg bg-ground border border-line font-mono text-xs text-brand overflow-x-auto">
             <code>{cve.detectionRules}</code>
           </div>
         </section>
@@ -164,8 +164,8 @@ export default async function CVEDetailPage({
 
       {/* Mitigation */}
       {cve.mitigation && (
-        <section className="p-6 rounded-xl border border-[#9fef00]/30 bg-[#9fef00]/5 space-y-3">
-          <h2 className="text-sm font-mono font-bold uppercase text-[#9fef00] tracking-wider flex items-center gap-2">
+        <section className="p-6 rounded-xl border border-brand/30 bg-brand/5 space-y-3">
+          <h2 className="text-sm font-bold uppercase text-brand tracking-wider flex items-center gap-2">
             <ShieldCheck className="w-4 h-4" />
             Remediation & Mitigation Guidance
           </h2>
@@ -175,8 +175,8 @@ export default async function CVEDetailPage({
 
       {/* Deep Dive Analysis Content */}
       {analysisHtml && (
-        <section className="p-6 rounded-xl border border-[#1f3352] bg-[#111d30]/60 space-y-4">
-          <h2 className="text-sm font-mono font-bold uppercase text-slate-200 tracking-wider">
+        <section className="p-6 rounded-xl border border-line bg-panel/60 space-y-4">
+          <h2 className="text-sm font-bold uppercase text-slate-200 tracking-wider">
             Detailed Research Analysis
           </h2>
           <div
@@ -187,8 +187,8 @@ export default async function CVEDetailPage({
       )}
 
       {/* Authoritative References */}
-      <section className="p-6 rounded-xl border border-[#1f3352] bg-[#111d30]/60 space-y-3">
-        <h2 className="text-sm font-mono font-bold uppercase text-slate-200 tracking-wider">
+      <section className="p-6 rounded-xl border border-line bg-panel/60 space-y-3">
+        <h2 className="text-sm font-bold uppercase text-slate-200 tracking-wider">
           Authoritative References
         </h2>
         <ul className="space-y-2 text-xs font-mono">
@@ -198,7 +198,7 @@ export default async function CVEDetailPage({
                 href={cve.nvdUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#9fef00] hover:underline flex items-center gap-1.5"
+                className="text-brand hover:underline flex items-center gap-1.5"
               >
                 <ExternalLink className="w-3.5 h-3.5" /> NIST NVD Advisory
               </a>
@@ -210,7 +210,7 @@ export default async function CVEDetailPage({
                 href={cve.vendorAdvisoryUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#9fef00] hover:underline flex items-center gap-1.5"
+                className="text-brand hover:underline flex items-center gap-1.5"
               >
                 <ExternalLink className="w-3.5 h-3.5" /> Official Vendor Security Bulletin
               </a>
@@ -222,7 +222,7 @@ export default async function CVEDetailPage({
                 href={ref.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#9fef00] hover:underline flex items-center gap-1.5"
+                className="text-brand hover:underline flex items-center gap-1.5"
               >
                 <ExternalLink className="w-3.5 h-3.5" /> {ref.title}
               </a>

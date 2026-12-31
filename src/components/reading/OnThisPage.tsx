@@ -51,7 +51,7 @@ function TocLinks({ toc, active, onNavigate }: { toc: TocEntry[]; active: string
                 item.level >= 3 ? "pl-6" : "pl-4"
               } ${
                 isActive
-                  ? "border-[#9fef00] text-[#9fef00] font-medium"
+                  ? "border-brand text-brand font-medium"
                   : "border-transparent text-slate-400 hover:text-white hover:border-white/30"
               }`}
             >
@@ -84,7 +84,7 @@ export function OnThisPageMobile({ toc }: { toc: TocEntry[] }) {
   const active = useActiveHeading(toc.map((t) => t.id));
   if (toc.length === 0) return null;
   return (
-    <div className="lg:hidden rounded-xl border border-[#1f3352] bg-[#0f1a2b]">
+    <div className="lg:hidden rounded-xl border border-line bg-panel">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -92,7 +92,7 @@ export function OnThisPageMobile({ toc }: { toc: TocEntry[] }) {
         className="w-full flex items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-slate-200"
       >
         <span className="flex items-center gap-2">
-          <List className="w-4 h-4 text-[#9fef00]" /> On this page
+          <List className="w-4 h-4 text-brand" /> On this page
           <span className="text-xs font-normal text-slate-500">{toc.length} sections</span>
         </span>
         <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${open ? "rotate-180" : ""}`} />

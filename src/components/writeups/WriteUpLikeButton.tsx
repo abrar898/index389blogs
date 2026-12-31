@@ -74,9 +74,9 @@ export function WriteUpLikeButton({
             : "Like this write-up"
         }
         aria-label="Like this write-up"
-        className={`group flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs font-mono transition-all ${
+        className={`group flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs transition-all ${
           hasLiked
-            ? "bg-rose-500/15 border-rose-500/60 text-rose-400 font-bold shadow-[0_0_12px_rgba(244,63,94,0.25)]"
+            ? "bg-rose-500/15 border-rose-500/60 text-rose-400 font-bold"
             : "bg-[var(--surface)] border-[var(--surface-border)] text-[var(--foreground)] hover:border-rose-500/50 hover:text-rose-400"
         } ${isPending ? "opacity-75 cursor-wait" : ""}`}
       >
@@ -95,7 +95,7 @@ export function WriteUpLikeButton({
           <p className="text-[var(--foreground)] mb-1.5">Sign in to endorse this walkthrough.</p>
           <Link
             href="/login"
-            className="inline-block px-2.5 py-1 rounded bg-[#9fef00] text-[#0b121e] font-bold hover:bg-[#b4fa1f] transition-colors"
+            className="inline-block px-2.5 py-1 rounded bg-brand text-ground font-bold hover:bg-brand-hover transition-colors"
           >
             Sign In &rarr;
           </Link>

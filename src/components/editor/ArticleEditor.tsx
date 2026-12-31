@@ -162,20 +162,20 @@ export function ArticleEditor({ initialData, categories, actionUrl }: ArticleEdi
   return (
     <form action={actionUrl} method="POST" className="space-y-6">
       {/* Top Action Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl border border-[#1f3352] bg-[#111d30]/95 sticky top-16 z-30 backdrop-blur shadow-xl">
+      <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl border border-line bg-panel/95 sticky top-16 z-30 backdrop-blur shadow-xl">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-mono font-bold text-[#9fef00] uppercase tracking-wider">
+          <span className="text-xs font-mono font-bold text-brand uppercase tracking-wider">
             {initialData?.id ? "Editing Article" : "Drafting Research Publication"}
           </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           {/* Image Upload Button */}
-          <label className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0b121e] border border-[#1f3352] hover:border-[#9fef00] text-xs font-mono text-slate-300 cursor-pointer transition-colors">
+          <label className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ground border border-line hover:border-brand text-xs text-slate-300 cursor-pointer transition-colors">
             {isUploadingImage ? (
-              <Loader2 className="w-3.5 h-3.5 text-[#9fef00] animate-spin" />
+              <Loader2 className="w-3.5 h-3.5 text-brand animate-spin" />
             ) : (
-              <ImageIcon className="w-3.5 h-3.5 text-[#2de2e6]" />
+              <ImageIcon className="w-3.5 h-3.5 text-info" />
             )}
             <span>{isUploadingImage ? "Uploading..." : "Insert Image"}</span>
             <input
@@ -188,19 +188,19 @@ export function ArticleEditor({ initialData, categories, actionUrl }: ArticleEdi
           </label>
 
           {/* File Upload .md */}
-          <label className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0b121e] border border-[#1f3352] hover:border-[#9fef00] text-xs font-mono text-slate-300 cursor-pointer transition-colors">
-            <Upload className="w-3.5 h-3.5 text-[#9fef00]" />
+          <label className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ground border border-line hover:border-brand text-xs text-slate-300 cursor-pointer transition-colors">
+            <Upload className="w-3.5 h-3.5 text-brand" />
             <span>Import .md</span>
             <input type="file" accept=".md,.markdown" onChange={handleFileUpload} className="hidden" />
           </label>
 
           {/* View mode toggle */}
-          <div className="flex rounded-lg border border-[#1f3352] bg-[#0b121e] p-0.5 text-xs font-mono">
+          <div className="flex rounded-lg border border-line bg-ground p-0.5 text-xs font-mono">
             <button
               type="button"
               onClick={() => setActiveTab("edit")}
               className={`px-2.5 py-1 rounded transition-colors ${
-                activeTab === "edit" ? "bg-[#1f3352] text-[#9fef00] font-bold" : "text-slate-400 hover:text-white"
+                activeTab === "edit" ? "bg-line text-brand font-bold" : "text-slate-400 hover:text-white"
               }`}
             >
               Editor
@@ -209,7 +209,7 @@ export function ArticleEditor({ initialData, categories, actionUrl }: ArticleEdi
               type="button"
               onClick={() => setActiveTab("split")}
               className={`px-2.5 py-1 rounded transition-colors ${
-                activeTab === "split" ? "bg-[#1f3352] text-[#9fef00] font-bold" : "text-slate-400 hover:text-white"
+                activeTab === "split" ? "bg-line text-brand font-bold" : "text-slate-400 hover:text-white"
               }`}
             >
               Split
@@ -218,7 +218,7 @@ export function ArticleEditor({ initialData, categories, actionUrl }: ArticleEdi
               type="button"
               onClick={() => setActiveTab("preview")}
               className={`px-2.5 py-1 rounded transition-colors ${
-                activeTab === "preview" ? "bg-[#1f3352] text-[#9fef00] font-bold" : "text-slate-400 hover:text-white"
+                activeTab === "preview" ? "bg-line text-brand font-bold" : "text-slate-400 hover:text-white"
               }`}
             >
               Preview
@@ -227,7 +227,7 @@ export function ArticleEditor({ initialData, categories, actionUrl }: ArticleEdi
 
           <button
             type="submit"
-            className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#9fef00] hover:bg-[#b0ff1a] text-[#0b121e] font-bold text-xs font-mono transition-colors shadow-[0_0_15px_rgba(159,239,0,0.3)]"
+            className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-brand hover:bg-brand-hover text-ground font-bold text-xs transition-colors"
           >
             <Save className="w-3.5 h-3.5" />
             <span>{status === "PUBLISHED" ? "Publish Article" : "Save Draft"}</span>
@@ -236,10 +236,10 @@ export function ArticleEditor({ initialData, categories, actionUrl }: ArticleEdi
       </div>
 
       {/* Metadata Configuration */}
-      <div className="p-6 rounded-2xl border border-[#1f3352] bg-[#111d30]/80 shadow-lg space-y-4">
+      <div className="p-6 rounded-2xl border border-line bg-panel/80 shadow-lg space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <label className="block text-xs font-mono text-slate-300">Article Title *</label>
+            <label className="block text-xs text-slate-300">Article Title *</label>
             <input
               type="text"
               name="title"
@@ -247,37 +247,37 @@ export function ArticleEditor({ initialData, categories, actionUrl }: ArticleEdi
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Linux Kernel PrivEsc CVE-2026-XXXX Analysis"
-              className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-[#1f3352] text-sm font-semibold text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-[#9fef00] font-sans"
+              className="w-full px-3 py-2 rounded-lg bg-ground border border-line text-sm font-semibold text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-brand font-sans"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-mono text-slate-300">Slug (URL identifier)</label>
+            <label className="block text-xs text-slate-300">Slug (URL identifier)</label>
             <input
               type="text"
               name="slug"
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
               placeholder="auto-generated-if-blank"
-              className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-[#1f3352] text-xs font-mono text-[#9fef00] placeholder:text-slate-500 focus:outline-none focus:border-[#9fef00]"
+              className="w-full px-3 py-2 rounded-lg bg-ground border border-line text-xs font-mono text-brand placeholder:text-slate-500 focus:outline-none focus:border-brand"
             />
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <label className="block text-xs font-mono text-slate-300">Subtitle / Tagline</label>
+          <label className="block text-xs text-slate-300">Subtitle / Tagline</label>
           <input
             type="text"
             name="subtitle"
             value={subtitle}
             onChange={(e) => setSubtitle(e.target.value)}
             placeholder="A tactical analysis of memory corruption in kernel netlink subsystem"
-            className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-[#1f3352] text-xs text-slate-300 placeholder:text-slate-500 focus:outline-none focus:border-[#9fef00]"
+            className="w-full px-3 py-2 rounded-lg bg-ground border border-line text-xs text-slate-300 placeholder:text-slate-500 focus:outline-none focus:border-brand"
           />
         </div>
 
         <div className="space-y-1.5">
-          <label className="block text-xs font-mono text-slate-300">Executive Summary / Abstract *</label>
+          <label className="block text-xs text-slate-300">Executive Summary / Abstract *</label>
           <textarea
             name="summary"
             required
@@ -285,19 +285,19 @@ export function ArticleEditor({ initialData, categories, actionUrl }: ArticleEdi
             value={summary}
             onChange={(e) => setSummary(e.target.value)}
             placeholder="A concise 2-sentence summary that appears in cards, RSS feeds, and search snippets..."
-            className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-[#1f3352] text-xs text-slate-300 placeholder:text-slate-500 focus:outline-none focus:border-[#9fef00] font-sans"
+            className="w-full px-3 py-2 rounded-lg bg-ground border border-line text-xs text-slate-300 placeholder:text-slate-500 focus:outline-none focus:border-brand font-sans"
           />
         </div>
 
         {/* Row 3: Category, Status, Visibility, Featured */}
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 pt-2 border-t border-[#1f3352] text-xs font-mono">
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 pt-2 border-t border-line text-xs font-mono">
           <div className="space-y-1.5">
             <label className="block text-slate-400">Category</label>
             <select
               name="categoryId"
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-[#1f3352] text-slate-300 focus:outline-none focus:border-[#9fef00]"
+              className="w-full px-3 py-2 rounded-lg bg-ground border border-line text-slate-300 focus:outline-none focus:border-brand"
             >
               <option value="none">-- Uncategorized --</option>
               {categories.map((c) => (
@@ -314,7 +314,7 @@ export function ArticleEditor({ initialData, categories, actionUrl }: ArticleEdi
               name="status"
               value={status}
               onChange={(e) => setStatus(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-[#1f3352] text-slate-300 focus:outline-none focus:border-[#9fef00]"
+              className="w-full px-3 py-2 rounded-lg bg-ground border border-line text-slate-300 focus:outline-none focus:border-brand"
             >
               <option value="DRAFT">DRAFT (Unpublished)</option>
               <option value="REVIEW">REVIEW (Under Peer Check)</option>
@@ -329,7 +329,7 @@ export function ArticleEditor({ initialData, categories, actionUrl }: ArticleEdi
               name="visibility"
               value={visibility}
               onChange={(e) => setVisibility(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-[#1f3352] text-slate-300 focus:outline-none focus:border-[#9fef00]"
+              className="w-full px-3 py-2 rounded-lg bg-ground border border-line text-slate-300 focus:outline-none focus:border-brand"
             >
               <option value="PUBLIC">PUBLIC (Searchable)</option>
               <option value="UNLISTED">UNLISTED (Direct link only)</option>
@@ -345,7 +345,7 @@ export function ArticleEditor({ initialData, categories, actionUrl }: ArticleEdi
               value="true"
               checked={isFeatured}
               onChange={(e) => setIsFeatured(e.target.checked)}
-              className="w-4 h-4 rounded bg-[#0b121e] border-[#1f3352] text-[#9fef00] focus:ring-0 accent-[#9fef00]"
+              className="w-4 h-4 rounded bg-ground border-line text-brand focus:ring-0 accent-brand"
             />
             <label htmlFor="isFeatured" className="text-slate-300 cursor-pointer">
               Feature on Homepage
@@ -354,22 +354,22 @@ export function ArticleEditor({ initialData, categories, actionUrl }: ArticleEdi
         </div>
 
         {/* Tags */}
-        <div className="space-y-1.5 pt-2 border-t border-[#1f3352]">
-          <label className="block text-xs font-mono text-slate-400">Tags (comma-separated)</label>
+        <div className="space-y-1.5 pt-2 border-t border-line">
+          <label className="block text-xs text-slate-400">Tags (comma-separated)</label>
           <input
             type="text"
             name="tags"
             value={tags}
             onChange={(e) => setTags(e.target.value)}
             placeholder="cve, linux, privilege-escalation, memory-corruption"
-            className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-[#1f3352] text-xs font-mono text-slate-300 placeholder:text-slate-500 focus:outline-none focus:border-[#9fef00]"
+            className="w-full px-3 py-2 rounded-lg bg-ground border border-line text-xs font-mono text-slate-300 placeholder:text-slate-500 focus:outline-none focus:border-brand"
           />
         </div>
       </div>
 
       {/* Markdown Content & Live Preview */}
       <div className="space-y-2">
-        <label className="block text-xs font-mono text-slate-300">
+        <label className="block text-xs text-slate-300">
           Markdown Technical Content (Supports Callouts, Code Blocks, Tables, Mermaid)
         </label>
 
@@ -385,7 +385,7 @@ export function ArticleEditor({ initialData, categories, actionUrl }: ArticleEdi
           {/* Raw Markdown Editor */}
           {(activeTab === "edit" || activeTab === "split") && (
             <div className="flex flex-col">
-              <div className="px-3 py-1.5 rounded-t-lg bg-[#0b121e] border border-b-0 border-[#1f3352] text-[11px] font-mono text-slate-400 flex items-center justify-between">
+              <div className="px-3 py-1.5 rounded-t-lg bg-ground border border-b-0 border-line text-[11px] font-mono text-slate-400 flex items-center justify-between">
                 <span>MARKDOWN_SOURCE</span>
                 <span>{content.split(/\s+/).length} words</span>
               </div>
@@ -398,7 +398,7 @@ export function ArticleEditor({ initialData, categories, actionUrl }: ArticleEdi
                 onChange={(e) => setContent(e.target.value)}
                 onPaste={handlePaste}
                 placeholder="Write your markdown technical content here... You can paste screenshots (Ctrl+V) directly or use the 'Insert Image' button above!"
-                className="w-full p-4 rounded-b-lg bg-[#0b121e] border border-[#1f3352] text-xs font-mono text-slate-200 focus:outline-none focus:border-[#9fef00] leading-relaxed resize-y font-mono"
+                className="w-full p-4 rounded-b-lg bg-ground border border-line text-xs font-mono text-slate-200 focus:outline-none focus:border-brand leading-relaxed resize-y font-mono"
               />
             </div>
           )}
@@ -406,12 +406,12 @@ export function ArticleEditor({ initialData, categories, actionUrl }: ArticleEdi
           {/* Live Rendered Preview */}
           {(activeTab === "preview" || activeTab === "split") && (
             <div className="flex flex-col">
-              <div className="px-3 py-1.5 rounded-t-lg bg-[#0b121e] border border-b-0 border-[#1f3352] text-[11px] font-mono text-[#9fef00] flex items-center justify-between">
+              <div className="px-3 py-1.5 rounded-t-lg bg-ground border border-b-0 border-line text-[11px] font-mono text-brand flex items-center justify-between">
                 <span>LIVE_COMPILED_PREVIEW</span>
                 <span>{previewResult.readingTimeMinutes} min read</span>
               </div>
               <div
-                className="p-6 rounded-b-lg bg-[#0b121e] border border-[#1f3352] min-h-[500px] max-h-[600px] overflow-y-auto article-prose text-xs"
+                className="p-6 rounded-b-lg bg-ground border border-line min-h-[500px] max-h-[600px] overflow-y-auto article-prose text-xs"
                 dangerouslySetInnerHTML={{ __html: previewResult.html }}
               />
             </div>

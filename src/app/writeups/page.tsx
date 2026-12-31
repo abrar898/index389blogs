@@ -1,6 +1,7 @@
+import { coverFor } from "@/lib/covers";
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
-import { Flag, Zap } from "lucide-react";
+import { Zap } from "lucide-react";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/session";
 import { isUserSubscribed } from "@/lib/subscription";
@@ -12,6 +13,7 @@ import {
   ListingCard,
   ListingHeader,
   ListingLayout,
+  ListingTabs,
   LockedBadge,
   OsBadge,
   Pagination,
@@ -136,10 +138,9 @@ export default async function WriteupsPage({ searchParams }: { searchParams: Pro
   ];
 
   return (
-    <ListingLayout sidebarTitle="Write-ups" sidebarIcon={<Flag className="w-3.5 h-3.5" />} items={sidebarItems}>
+    <ListingLayout>
       <ListingHeader
         crumbs={platformLabel ? [{ label: "Write-ups", href: PATH }, { label: platformLabel }] : [{ label: "Write-ups" }]}
-        icon={<Flag className="w-5 h-5" />}
         title={platformLabel ? `${platformLabel} Write-ups` : "Lab & CTF Write-ups"}
         description="Walkthroughs for HackTheBox, TryHackMe and CTF machines — enumeration, initial access and privilege escalation."
         action={
@@ -162,6 +163,8 @@ export default async function WriteupsPage({ searchParams }: { searchParams: Pro
           </>
         }
       />
+
+      <ListingTabs label="Platforms" items={sidebarItems} />
 
       <FilterBar
         action={PATH}
@@ -199,16 +202,17 @@ export default async function WriteupsPage({ searchParams }: { searchParams: Pro
       {writeups.length === 0 ? (
         <EmptyState message="No write-ups match these filters." resetHref={buildHref(PATH, { platform: lower(platform) })} />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           {writeups.map((w) => {
             const likesCount = likesMap.get(w.id) ?? 0;
             return (
               <ListingCard
                 key={w.id}
                 href={`/writeups/${w.slug}`}
+                cover={coverFor(w.slug, w.coverImage)}
                 badges={
                   <>
-                    {!platform && <Badge tone="green">{humanize(w.platform)}</Badge>}
+                    {!platform && <Badge>{humanize(w.platform)}</Badge>}
                     <Badge tone={difficultyTone(w.difficulty)}>{humanize(w.difficulty)}</Badge>
                     <OsBadge os={w.os} />
                     {lockedSlugs.has(w.slug) && <LockedBadge />}

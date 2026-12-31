@@ -1,5 +1,6 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
+import { getContentAccess } from "@/lib/permissions/content-access";
 import { parseMarkdown } from "@/lib/markdown/renderer";
 import Link from "next/link";
 import { ArrowLeft, Printer } from "lucide-react";
@@ -17,6 +18,10 @@ export default async function ArticlePrintPage({
   });
 
   if (!article) notFound();
+
+  const access = await getContentAccess(article);
+  if (access === "hidden") notFound();
+  if (access === "locked") redirect(`/articles/${article.slug}`);
 
   const { html, toc } = parseMarkdown(article.content);
 
@@ -52,7 +57,7 @@ export default async function ArticlePrintPage({
         )}
         <div className="text-xs font-mono text-zinc-600 flex items-center gap-4">
           <span>Author: {article.author.name}</span>
-          <span>Date: {article.publishedAt ? new Date(article.publishedAt).toLocaleDateString() : "Draft"}</span>
+          <span>Date: {article.publishedAt ? new Date(article.publishedAt).toLocaleDateString("en-US") : "Draft"}</span>
           <span>Category: {article.category?.name || "General"}</span>
         </div>
       </header>

@@ -30,30 +30,30 @@ export default async function DashboardArticlesPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-[#1f3352] gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-line gap-4">
         <div>
-          <h1 className="text-2xl font-bold font-mono text-slate-100 flex items-center gap-2">
-            <FileText className="w-6 h-6 text-[#9fef00]" />
-            ARTICLE & PUBLISHING CONSOLE
+          <h1 className="text-4xl font-bold text-slate-100 flex items-center gap-2">
+            <FileText className="w-6 h-6 text-brand" />
+            Your articles
           </h1>
-          <p className="text-xs text-slate-400 font-mono mt-1">
+          <p className="text-xs text-slate-400 mt-1">
             Manage drafts, schedule publications, review revisions, and update editorial metadata.
           </p>
         </div>
 
         <Link
           href="/dashboard/articles/new"
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#9fef00] hover:bg-[#b0ff1a] text-[#0b121e] font-bold text-xs font-mono transition-colors self-start sm:self-auto shadow-[0_0_15px_rgba(159,239,0,0.3)]"
+          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-brand hover:bg-brand-hover text-ground font-bold text-xs transition-colors self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" /> New Article
         </Link>
       </div>
 
       {/* Table */}
-      <div className="rounded-xl border border-[#1f3352] bg-[#111d30]/90 shadow-xl overflow-hidden">
+      <div className="rounded-xl border border-line bg-panel/90 shadow-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs font-mono">
-            <thead className="bg-[#0b121e] border-b border-[#1f3352] text-slate-400 uppercase">
+            <thead className="bg-ground border-b border-line text-slate-400 uppercase">
               <tr>
                 <th className="p-4">Title & Slug</th>
                 <th className="p-4">Category</th>
@@ -63,7 +63,7 @@ export default async function DashboardArticlesPage() {
                 <th className="p-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#1f3352]">
+            <tbody className="divide-y divide-line">
               {articles.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="p-8 text-center text-slate-500">
@@ -72,7 +72,7 @@ export default async function DashboardArticlesPage() {
                 </tr>
               ) : (
                 articles.map((article) => (
-                  <tr key={article.id} className="hover:bg-[#14233c] transition-colors">
+                  <tr key={article.id} className="hover:bg-card transition-colors">
                     <td className="p-4 max-w-sm">
                       <p className="font-bold text-slate-100 truncate">{article.title}</p>
                       <span className="text-[11px] text-slate-500 block truncate">/{article.slug}</span>
@@ -84,12 +84,12 @@ export default async function DashboardArticlesPage() {
 
                     <td className="p-4">
                       <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                        className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                           article.status === "PUBLISHED"
-                            ? "bg-[#9fef00]/15 border border-[#9fef00]/40 text-[#9fef00]"
+                            ? "bg-fix/15 border border-fix/40 text-fix"
                             : article.status === "DRAFT"
-                            ? "bg-[#0b121e] border border-[#1f3352] text-slate-400"
-                            : "bg-[#2de2e6]/15 border border-[#2de2e6]/40 text-[#2de2e6]"
+                            ? "bg-ground border border-line text-slate-400"
+                            : "bg-info/15 border border-info/40 text-info"
                         }`}
                       >
                         {article.status}
@@ -104,14 +104,14 @@ export default async function DashboardArticlesPage() {
                       <div className="flex items-center justify-end gap-2">
                         <Link
                           href={`/articles/${article.slug}`}
-                          className="p-1.5 rounded hover:bg-[#0b121e] text-slate-400 hover:text-[#9fef00] transition-colors"
+                          className="p-1.5 rounded hover:bg-ground text-slate-400 hover:text-brand transition-colors"
                           title="View Live Article"
                         >
                           <Eye className="w-4 h-4" />
                         </Link>
                         <Link
                           href={`/dashboard/articles/${article.id}/edit`}
-                          className="p-1.5 rounded hover:bg-[#0b121e] text-slate-400 hover:text-white transition-colors"
+                          className="p-1.5 rounded hover:bg-ground text-slate-400 hover:text-white transition-colors"
                           title="Edit"
                         >
                           <Edit className="w-4 h-4" />

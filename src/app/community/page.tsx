@@ -63,14 +63,14 @@ export default async function CommunityPage({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-[#1f3352] gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-line gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-mono text-[#9fef00] mb-2">
+          <div className="flex items-center gap-2 text-xs font-mono text-brand mb-2">
             <MessageSquare className="w-4 h-4" />
             <span>OPERATOR COMMUNITY & TECHNICAL DISCUSSIONS</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-100 font-mono tracking-tight">
-            COMMUNITY DISCUSSIONS
+          <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-100">
+            Community discussions
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 mt-2 max-w-2xl font-sans">
             Debate offensive techniques, share lab breakthroughs, collaborate on CVE disclosures, and level up with top-ranked security operators.
@@ -80,7 +80,7 @@ export default async function CommunityPage({
         <div className="flex items-center gap-2.5 flex-wrap self-start sm:self-auto">
           <Link
             href="/community/leaderboard"
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#14233c] hover:bg-[#1f3352] text-[#9fef00] border border-[#9fef00]/40 font-bold text-xs font-mono transition-colors shadow-[0_0_12px_rgba(159,239,0,0.1)]"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-card hover:bg-line text-brand border border-brand/40 font-bold text-xs transition-colors"
           >
             <Trophy className="w-3.5 h-3.5" /> Leaderboard
           </Link>
@@ -88,14 +88,14 @@ export default async function CommunityPage({
           {currentUser ? (
             <Link
               href="/community/new"
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#9fef00] hover:bg-[#b0ff1a] text-[#0b121e] font-bold text-xs font-mono transition-colors shadow-[0_0_15px_rgba(159,239,0,0.3)]"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-brand hover:bg-brand-hover text-ground font-bold text-xs transition-colors"
             >
               <Plus className="w-3.5 h-3.5" /> Start Discussion
             </Link>
           ) : (
             <Link
               href="/login"
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0b121e] hover:bg-[#14233c] text-slate-200 border border-[#1f3352] font-bold text-xs font-mono transition-colors"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-ground hover:bg-card text-slate-200 border border-line font-bold text-xs transition-colors"
             >
               Sign In to Post
             </Link>
@@ -118,8 +118,8 @@ export default async function CommunityPage({
                   href={cat.value === "" ? "/community" : `/community?category=${cat.value.toLowerCase()}`}
                   className={`px-3 py-1.5 rounded-lg border transition-colors ${
                     isSelected
-                      ? "bg-[#9fef00]/15 border-[#9fef00] text-[#9fef00] font-bold shadow-[0_0_10px_rgba(159,239,0,0.15)]"
-                      : "bg-[#111d30] border-[#1f3352] text-slate-400 hover:text-white hover:border-slate-500"
+                      ? "bg-brand/15 border-brand text-brand font-bold"
+                      : "bg-panel border-line text-slate-400 hover:text-white hover:border-slate-500"
                   }`}
                 >
                   {cat.label}
@@ -131,13 +131,13 @@ export default async function CommunityPage({
           {/* Discussions list */}
           <div className="space-y-3">
             {discussions.length === 0 ? (
-              <div className="p-12 text-center rounded-xl border border-[#1f3352] bg-[#111d30]/60 font-mono text-xs text-slate-400 space-y-3">
+              <div className="p-12 text-center rounded-xl border border-line bg-panel/60 font-mono text-xs text-slate-400 space-y-3">
                 <MessageSquare className="w-8 h-8 text-slate-600 mx-auto" />
                 <p>No discussions found in this category.</p>
                 {currentUser && (
                   <Link
                     href="/community/new"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#9fef00] text-[#0b121e] font-bold text-xs font-mono"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-brand text-ground font-bold text-xs "
                   >
                     <Plus className="w-3.5 h-3.5" /> Be the first to start a thread
                   </Link>
@@ -149,31 +149,31 @@ export default async function CommunityPage({
                   key={d.id}
                   className={`p-4 sm:p-5 rounded-xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg group ${
                     d.isPinned
-                      ? "border-[#9fef00]/60 bg-[#111d30]/95"
-                      : "border-[#1f3352] bg-[#111d30]/80 hover:bg-[#14233c] hover:border-[#9fef00]/40"
+                      ? "border-brand/60 bg-panel/95"
+                      : "border-line bg-panel/80 hover:bg-card hover:border-brand/40"
                   }`}
                 >
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                       {d.isPinned && (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#9fef00]/20 text-[#9fef00] border border-[#9fef00]/50 flex items-center gap-1 font-bold">
+                        <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-brand/20 text-brand border border-brand/50 flex items-center gap-1 font-bold">
                           <Pin className="w-2.5 h-2.5" /> PINNED
                         </span>
                       )}
-                      <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-[#0b121e] border border-[#1f3352] text-slate-300 font-bold">
+                      <span className="px-2 py-0.5 rounded text-[11px] font-mono uppercase bg-ground border border-line text-slate-300 font-bold">
                         {d.category}
                       </span>
                       <span className="text-[11px] font-mono text-slate-500">
-                        {new Date(d.createdAt).toLocaleDateString()}
+                        {new Date(d.createdAt).toLocaleDateString("en-US")}
                       </span>
                     </div>
 
-                    <h3 className="text-base font-bold text-slate-100 group-hover:text-[#9fef00] transition-colors font-mono">
+                    <h3 className="text-base font-bold text-slate-100 group-hover:text-brand transition-colors ">
                       <Link href={`/community/discussions/${d.slug}`}>{d.title}</Link>
                     </h3>
 
                     <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
-                      <div className="w-4 h-4 rounded-full bg-[#0b121e] border border-[#1f3352] flex items-center justify-center text-[9px] text-[#9fef00] font-bold font-mono">
+                      <div className="w-4 h-4 rounded-full bg-ground border border-line flex items-center justify-center text-[11px] text-brand font-bold font-mono">
                         {d.author.name.charAt(0)}
                       </div>
                       <span>
@@ -183,14 +183,14 @@ export default async function CommunityPage({
                   </div>
 
                   <div className="flex items-center gap-3 text-xs font-mono text-slate-400 sm:text-right flex-shrink-0">
-                    <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0b121e] border border-[#1f3352]">
-                      <MessageSquare className="w-3.5 h-3.5 text-[#9fef00]" />
+                    <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ground border border-line">
+                      <MessageSquare className="w-3.5 h-3.5 text-brand" />
                       <span>{d._count.replies} replies</span>
                     </div>
 
                     <Link
                       href={`/community/discussions/${d.slug}`}
-                      className="p-2 rounded bg-[#0b121e] border border-[#1f3352] group-hover:border-[#9fef00] text-slate-400 group-hover:text-[#9fef00] transition-colors"
+                      className="p-2 rounded bg-ground border border-line group-hover:border-brand text-slate-400 group-hover:text-brand transition-colors"
                     >
                       <ArrowRight className="w-4 h-4" />
                     </Link>

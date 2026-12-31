@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Home, Lock, Monitor, Search, Terminal } from "lucide-react";
 import { MAX_CARD_TAGS } from "@/lib/tags";
+import { Cover } from "./Cover";
 
 /* ------------------------------------------------------------------ */
 /* URL helpers                                                         */
@@ -48,12 +49,12 @@ type BadgeTone = "neutral" | "green" | "cyan" | "amber" | "red" | "purple" | "lo
 
 const TONES: Record<BadgeTone, string> = {
   neutral: "text-slate-300 border-white/10 bg-white/[0.03]",
-  green: "text-[#9fef00] border-[#9fef00]/30 bg-[#9fef00]/10",
-  cyan: "text-[#2de2e6] border-[#2de2e6]/30 bg-[#2de2e6]/10",
-  amber: "text-amber-300 border-amber-400/30 bg-amber-400/10",
-  red: "text-[#ff6b8a] border-[#ff3366]/30 bg-[#ff3366]/10",
-  purple: "text-purple-300 border-purple-400/30 bg-purple-400/10",
-  locked: "text-amber-300 border-amber-400/40 bg-amber-400/10",
+  green: "text-fix border-fix/40 bg-fix/10",
+  cyan: "text-info border-info/30 bg-info/10",
+  amber: "text-warn border-warn/40 bg-warn/10",
+  red: "text-danger-soft border-danger/40 bg-danger/10",
+  purple: "text-ground border-brand bg-brand",
+  locked: "text-ground border-warn bg-warn",
 };
 
 export function difficultyTone(difficulty: string): BadgeTone {
@@ -110,7 +111,7 @@ export function OsBadge({ os }: { os: string }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Page frame: sticky sidebar + content                                */
+/* Page frame and section tabs                                         */
 /* ------------------------------------------------------------------ */
 
 export interface SidebarItem {
@@ -120,74 +121,32 @@ export interface SidebarItem {
   active: boolean;
 }
 
-export function ListingLayout({
-  sidebarTitle,
-  sidebarIcon,
-  items,
-  children,
-}: {
-  sidebarTitle: string;
-  sidebarIcon: ReactNode;
-  items: SidebarItem[];
-  children: ReactNode;
-}) {
+export function ListingLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10 grid lg:grid-cols-[15rem_minmax(0,1fr)] gap-8 lg:gap-10">
-      <aside
-        aria-label={sidebarTitle}
-        className="hidden lg:block lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto sidebar-scroll"
-      >
-        <h2 className="flex items-center gap-2 px-3 mb-2 text-xs font-bold uppercase tracking-wider text-[#9fef00]">
-          {sidebarIcon}
-          {sidebarTitle}
-        </h2>
-        <nav className="space-y-0.5">
-          {items.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={item.active ? "page" : undefined}
-              className={`flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
-                item.active
-                  ? "bg-[#9fef00]/10 text-white font-medium"
-                  : "text-slate-400 hover:text-white hover:bg-white/[0.04]"
-              }`}
-            >
-              <span className="truncate">{item.label}</span>
-              <span
-                className={`text-[11px] tabular-nums px-1.5 rounded-md border ${
-                  item.active ? "border-[#9fef00]/40 text-[#9fef00]" : "border-white/10 text-slate-500"
-                }`}
-              >
-                {item.count}
-              </span>
-            </Link>
-          ))}
-        </nav>
-      </aside>
-
-      <div className="min-w-0 space-y-6">
-        {/* Mobile / tablet: sidebar becomes a chip row */}
-        <nav aria-label={sidebarTitle} className="lg:hidden scroll-row -mx-4 px-4 sm:mx-0 sm:px-0">
-          {items.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={item.active ? "page" : undefined}
-              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-sm ${
-                item.active
-                  ? "border-[#9fef00]/50 bg-[#9fef00]/10 text-white"
-                  : "border-white/10 text-slate-400"
-              }`}
-            >
-              {item.label}
-              <span className="text-[11px] text-slate-500 tabular-nums">{item.count}</span>
-            </Link>
-          ))}
-        </nav>
-        {children}
-      </div>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12 space-y-7">
+      {children}
     </div>
+  );
+}
+
+/** Section tabs: one scrolling row on phones, wraps from tablet up. */
+export function ListingTabs({ label, items }: { label: string; items: SidebarItem[] }) {
+  return (
+    <nav aria-label={label} className="scroll-row -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap">
+      {items.map((item) => (
+        <Link
+          key={item.href}
+          href={item.href}
+          aria-current={item.active ? "page" : undefined}
+          className={`pixel inline-flex items-center gap-2 px-4 min-h-11 text-sm font-semibold transition-colors ${
+            item.active ? "bg-brand text-ground" : "bg-panel text-slate-200 hover:bg-card hover:text-white"
+          }`}
+        >
+          {item.label}
+          <span className={`tabular-nums font-normal ${item.active ? "" : "text-slate-400"}`}>{item.count}</span>
+        </Link>
+      ))}
+    </nav>
   );
 }
 
@@ -197,14 +156,12 @@ export function ListingLayout({
 
 export function ListingHeader({
   crumbs,
-  icon,
   title,
   description,
   chips,
   action,
 }: {
   crumbs: { label: string; href?: string }[];
-  icon: ReactNode;
   title: string;
   description?: string;
   chips?: ReactNode;
@@ -212,7 +169,7 @@ export function ListingHeader({
 }) {
   return (
     <header className="space-y-4">
-      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-slate-400">
         <Link href="/" aria-label="Home" className="hover:text-white">
           <Home className="w-3.5 h-3.5" />
         </Link>
@@ -232,12 +189,9 @@ export function ListingHeader({
 
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div className="flex items-start gap-3 min-w-0">
-          <span className="flex-shrink-0 w-11 h-11 rounded-xl flex items-center justify-center bg-[#9fef00]/10 border border-[#9fef00]/25 text-[#9fef00]">
-            {icon}
-          </span>
           <div className="min-w-0">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">{title}</h1>
-            {description && <p className="text-sm text-slate-400 mt-1 max-w-2xl">{description}</p>}
+            <h1 className="text-5xl sm:text-6xl leading-[0.92] text-white">{title}</h1>
+            {description && <p className="text-base mt-3 max-w-2xl">{description}</p>}
           </div>
         </div>
         {action}
@@ -283,7 +237,7 @@ export function FilterBar({
       action={action}
       method="GET"
       role="search"
-      className="rounded-2xl border border-[#1f3352] bg-[#0f1a2b] p-3 sm:p-4 flex flex-wrap items-end gap-3"
+      className="pixel bg-panel p-4 flex flex-wrap items-end gap-3"
     >
       {Object.entries(hidden).map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
 
@@ -339,8 +293,10 @@ export function ListingCard({
   summary,
   tags,
   meta,
+  cover,
 }: {
   href: string;
+  cover?: string | null;
   badges: ReactNode;
   title: string;
   summary?: string | null;
@@ -352,12 +308,13 @@ export function ListingCard({
   const metaParts = meta.filter(Boolean) as string[];
 
   return (
-    <article className="group relative flex flex-col gap-3 p-5 rounded-2xl border border-[#1f3352] bg-[#0f1a2b] hover:border-[#9fef00]/45 hover:bg-[#111f33] transition-colors">
+    <article className="tile pixel group relative flex flex-col gap-3 p-5">
+      {cover && <Cover src={cover} className="-mx-5 -mt-5 mb-1" />}
       <div className="flex flex-wrap items-center gap-1.5">{badges}</div>
 
-      <h3 className="text-base sm:text-[17px] font-bold leading-snug text-white group-hover:text-[#9fef00] transition-colors">
+      <h3 className="text-lg font-bold leading-snug text-white group-hover:text-brand transition-colors">
         {/* stretched link: whole card is clickable, tag links stay on top */}
-        <Link href={href} className="after:absolute after:inset-0 after:rounded-2xl">
+        <Link href={href} className="after:absolute after:inset-0">
           {title}
         </Link>
       </h3>
@@ -371,7 +328,7 @@ export function ListingCard({
               <Link
                 key={t.label}
                 href={t.href}
-                className="relative z-10 px-2 py-0.5 rounded-md text-[11px] text-slate-300 bg-white/[0.04] border border-white/10 hover:text-[#9fef00] hover:border-[#9fef00]/40"
+                className="relative z-10 px-2 py-0.5 rounded-md text-[11px] text-slate-300 bg-white/[0.04] border border-white/10 hover:text-brand hover:border-brand/40"
               >
                 {t.label}
               </Link>
@@ -388,10 +345,9 @@ export function ListingCard({
       )}
 
       {metaParts.length > 0 && (
-        <p className="mt-auto pt-1 text-xs text-slate-500 flex flex-wrap items-center gap-x-1.5">
+        <p className="mt-auto pt-1 text-sm text-slate-400 flex flex-wrap items-center gap-x-4">
           {metaParts.map((m, i) => (
             <span key={i} className="inline-flex items-center gap-1.5">
-              {i > 0 && <span aria-hidden>·</span>}
               {m}
             </span>
           ))}
@@ -403,7 +359,7 @@ export function ListingCard({
 
 export function EmptyState({ message, resetHref }: { message: string; resetHref: string }) {
   return (
-    <div className="rounded-2xl border border-dashed border-[#1f3352] p-10 text-center space-y-3">
+    <div className="rounded-2xl border border-dashed border-line p-10 text-center space-y-3">
       <p className="text-sm text-slate-400">{message}</p>
       <Link href={resetHref} className="btn-ghost-dark inline-flex">
         Clear filters
@@ -421,7 +377,7 @@ export function ResultCount({ page, pageSize, total, noun }: { page: number; pag
   const from = (page - 1) * pageSize + 1;
   const to = Math.min(page * pageSize, total);
   return (
-    <p className="text-xs text-slate-500">
+    <p className="text-sm text-slate-400">
       Showing {from}–{to} of {total} {noun}
     </p>
   );
@@ -451,7 +407,7 @@ export function Pagination({
   return (
     <nav aria-label="Pagination" className="flex flex-wrap items-center justify-center gap-1.5 pt-2">
       {page > 1 ? (
-        <Link href={buildHref(path, params, { page: String(page - 1) })} className={`${btn} border-white/10 text-slate-300 hover:border-[#9fef00]/40`} aria-label="Previous page">
+        <Link href={buildHref(path, params, { page: String(page - 1) })} className={`${btn} border-white/10 text-slate-300 hover:border-brand/40`} aria-label="Previous page">
           <ChevronLeft className="w-4 h-4" />
         </Link>
       ) : null}
@@ -466,7 +422,7 @@ export function Pagination({
             href={buildHref(path, params, { page: String(p) })}
             aria-current={p === page ? "page" : undefined}
             className={`${btn} ${
-              p === page ? "border-[#9fef00]/50 bg-[#9fef00]/10 text-white font-semibold" : "border-white/10 text-slate-400 hover:text-white"
+              p === page ? "border-brand/50 bg-brand/10 text-white font-semibold" : "border-white/10 text-slate-400 hover:text-white"
             }`}
           >
             {p}
@@ -474,7 +430,7 @@ export function Pagination({
         )
       )}
       {page < totalPages ? (
-        <Link href={buildHref(path, params, { page: String(page + 1) })} className={`${btn} border-white/10 text-slate-300 hover:border-[#9fef00]/40`} aria-label="Next page">
+        <Link href={buildHref(path, params, { page: String(page + 1) })} className={`${btn} border-white/10 text-slate-300 hover:border-brand/40`} aria-label="Next page">
           <ChevronRight className="w-4 h-4" />
         </Link>
       ) : null}

@@ -34,9 +34,9 @@ function RedditIcon({ className }: { className?: string }) {
   );
 }
 
-const card = "rounded-2xl border border-[#1f3352] bg-[#0f1a2b] p-5";
+const card = "rounded-2xl border border-line bg-panel p-5";
 const iconBtn =
-  "inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/10 text-slate-300 hover:text-[#9fef00] hover:border-[#9fef00]/50 transition-colors";
+  "inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/10 text-slate-300 hover:text-brand hover:border-brand/50 transition-colors";
 
 export function ShareCard({ path, title }: { path: string; title: string }) {
   const url = usePageUrl(path);
@@ -83,7 +83,7 @@ export function ShareCard({ path, title }: { path: string; title: string }) {
           className="filter-field h-10 min-w-0 flex-1 text-xs text-slate-400"
         />
         <button type="button" onClick={copy} aria-label="Copy link" title="Copy link" className={iconBtn + " rounded-lg flex-shrink-0"}>
-          {copied ? <Check className="w-4 h-4 text-[#9fef00]" /> : <Link2 className="w-4 h-4" />}
+          {copied ? <Check className="w-4 h-4 text-fix" /> : <Link2 className="w-4 h-4" />}
         </button>
       </div>
     </section>

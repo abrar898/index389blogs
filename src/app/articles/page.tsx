@@ -1,5 +1,5 @@
+import { coverFor } from "@/lib/covers";
 import type { Prisma } from "@prisma/client";
-import { FileText } from "lucide-react";
 import { db } from "@/lib/db";
 import { curateFilterTags, isUsefulTag } from "@/lib/tags";
 import { SavedArticlesSection } from "@/components/articles/SavedArticlesSection";
@@ -11,6 +11,7 @@ import {
   ListingCard,
   ListingHeader,
   ListingLayout,
+  ListingTabs,
   LockedBadge,
   Pagination,
   ResultCount,
@@ -116,10 +117,9 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
   ];
 
   return (
-    <ListingLayout sidebarTitle="Articles" sidebarIcon={<FileText className="w-3.5 h-3.5" />} items={sidebarItems}>
+    <ListingLayout>
       <ListingHeader
         crumbs={activeCategory ? [{ label: "Articles", href: PATH }, { label: activeCategory.name }] : [{ label: "Articles" }]}
-        icon={<FileText className="w-5 h-5" />}
         title={activeCategory ? activeCategory.name : "Articles & Research"}
         description={
           activeCategory?.description ||
@@ -132,6 +132,8 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
           </>
         }
       />
+
+      <ListingTabs label="Categories" items={sidebarItems} />
 
       <FilterBar
         action={PATH}
@@ -172,14 +174,15 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
       {articles.length === 0 ? (
         <EmptyState message="No articles match these filters." resetHref={buildHref(PATH, { category })} />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           {articles.map((a) => (
             <ListingCard
               key={a.id}
               href={`/articles/${a.slug}`}
+                cover={coverFor(a.slug, a.coverImage)}
               badges={
                 <>
-                  {a.category && <Badge tone="green">{a.category.name}</Badge>}
+                  {a.category && <Badge tone="cyan">{a.category.name}</Badge>}
                   {a.visibility === "PRIVATE" && <LockedBadge />}
                 </>
               }

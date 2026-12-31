@@ -93,14 +93,14 @@ export default function CheatsheetsPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       {/* Header Banner */}
       <div className="relative rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-card)] p-6 sm:p-10 overflow-hidden shadow-xl">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[var(--htb-green)]/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20"></div>
+        <div className="absolute top-0 right-0 w-96 h-96 bg-brand/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20"></div>
         <div className="relative max-w-3xl space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--surface-border)] bg-[var(--surface)] text-[var(--htb-green)] text-xs font-mono font-bold tracking-wider">
-            <Zap className="w-3.5 h-3.5 text-[var(--htb-green)] animate-pulse" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 border border-[var(--surface-border)] bg-[var(--surface)] text-brand text-xs font-mono font-bold tracking-wider">
+            <Zap className="w-3.5 h-3.5 text-brand animate-pulse" />
             <span>HACKINDEX COMMAND KNOWLEDGE BASE</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-[var(--foreground-bright)] font-mono tracking-tight flex items-center gap-2">
-            <span className="text-[var(--htb-green)]">{">"}</span> PENTEST CHEATSHEETS & PORT MATRIX
+          <h1 className="text-4xl sm:text-5xl font-extrabold text-[var(--foreground-bright)] flex items-center gap-2">
+            Pentest cheatsheets
           </h1>
           <p className="text-sm sm:text-base text-[var(--foreground)] leading-relaxed font-sans">
             Tactical security assessment reference modeled after HackIndex. Real-world copy-paste commands, reconnaissance pipelines, active directory attack paths, privilege escalation tricks, and an automated Nmap port suggestor.
@@ -109,13 +109,13 @@ export default function CheatsheetsPage() {
           {/* Quick Stats */}
           <div className="flex flex-wrap items-center gap-3 pt-2 text-xs font-mono">
             <span className="px-2.5 py-1 rounded-md bg-[var(--surface)] border border-[var(--surface-border)] text-[var(--foreground)]">
-              <strong className="text-[var(--htb-green)]">{CHEATSHEETS.length}</strong> Services & Ports
+              <strong className="text-brand">{CHEATSHEETS.length}</strong> Services & Ports
             </span>
             <span className="px-2.5 py-1 rounded-md bg-[var(--surface)] border border-[var(--surface-border)] text-[var(--foreground)]">
-              <strong className="text-[var(--htb-green)]">75+</strong> Copy-Paste Commands
+              <strong className="text-brand">75+</strong> Copy-Paste Commands
             </span>
             <span className="px-2.5 py-1 rounded-md bg-[var(--surface)] border border-[var(--surface-border)] text-[var(--foreground)]">
-              <strong className="text-[var(--htb-green)]">4</strong> Attack Phases
+              <strong className="text-brand">4</strong> Attack Phases
             </span>
           </div>
         </div>
@@ -126,10 +126,10 @@ export default function CheatsheetsPage() {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setActiveTab("cheatsheets")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-mono font-bold transition-all border ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all border ${
               activeTab === "cheatsheets"
-                ? "bg-[var(--htb-green)] text-white dark:text-[#0b121e] border-[var(--htb-green)] shadow-sm"
-                : "bg-[var(--surface-card)] text-[var(--foreground)] border-[var(--surface-border)] hover:border-[var(--htb-green)]/60"
+                ? "bg-brand text-ground border-brand shadow-sm"
+                : "bg-[var(--surface-card)] text-[var(--foreground)] border-[var(--surface-border)] hover:border-brand/60"
             }`}
           >
             <Terminal className="w-4 h-4" />
@@ -138,10 +138,10 @@ export default function CheatsheetsPage() {
 
           <button
             onClick={() => setActiveTab("nmap-suggestor")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-mono font-bold transition-all border ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all border ${
               activeTab === "nmap-suggestor"
-                ? "bg-[var(--htb-green)] text-white dark:text-[#0b121e] border-[var(--htb-green)] shadow-sm"
-                : "bg-[var(--surface-card)] text-[var(--foreground)] border-[var(--surface-border)] hover:border-[var(--htb-green)]/60"
+                ? "bg-brand text-ground border-brand shadow-sm"
+                : "bg-[var(--surface-card)] text-[var(--foreground)] border-[var(--surface-border)] hover:border-brand/60"
             }`}
           >
             <Sparkles className="w-4 h-4 text-amber-400" />
@@ -157,7 +157,7 @@ export default function CheatsheetsPage() {
             value={targetIp}
             onChange={(e) => setTargetIp(e.target.value)}
             placeholder="10.10.11.50"
-            className="w-36 px-2.5 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-mono text-[var(--foreground-bright)] focus:outline-none focus:border-[var(--htb-green)]"
+            className="w-36 px-2.5 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-mono text-[var(--foreground-bright)] focus:outline-none focus:border-brand"
           />
         </div>
       </div>
@@ -176,12 +176,12 @@ export default function CheatsheetsPage() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search by port (e.g. 445, 88), service, or command (e.g. kerberoast, suid)..."
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs sm:text-sm font-mono text-[var(--foreground-bright)] placeholder:text-[var(--foreground-muted)] focus:outline-none focus:border-[var(--htb-green)] transition-all shadow-inner"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs sm:text-sm font-mono text-[var(--foreground-bright)] placeholder:text-[var(--foreground-muted)] focus:outline-none focus:border-brand transition-all shadow-inner"
                 />
                 {search && (
                   <button
                     onClick={() => setSearch("")}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-mono text-[var(--foreground-muted)] hover:text-[var(--foreground-bright)]"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[var(--foreground-muted)] hover:text-[var(--foreground-bright)]"
                   >
                     Clear
                   </button>
@@ -201,10 +201,10 @@ export default function CheatsheetsPage() {
                   <button
                     key={p.id}
                     onClick={() => setSelectedPhase(p.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-all ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                       selectedPhase === p.id
-                        ? "bg-[var(--htb-green)] text-white dark:text-[#0b121e] font-bold shadow-sm"
-                        : "text-[var(--foreground)] hover:text-[var(--htb-green)]"
+                        ? "bg-brand text-ground font-bold shadow-sm"
+                        : "text-[var(--foreground)] hover:text-brand"
                     }`}
                   >
                     {p.label}
@@ -219,10 +219,10 @@ export default function CheatsheetsPage() {
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all border ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
                     selectedCategory === cat
-                      ? "border-[var(--htb-green)] bg-[var(--surface-card)] text-[var(--htb-green)] shadow-[0_0_10px_var(--htb-green-glow)]"
-                      : "border-[var(--surface-border)] bg-[var(--surface)] text-[var(--foreground)] hover:border-[var(--htb-green)]/50"
+                      ? "border-brand bg-[var(--surface-card)] text-brand shadow-[0_0_10px_var(--brand-glow)]"
+                      : "border-[var(--surface-border)] bg-[var(--surface)] text-[var(--foreground)] hover:border-brand/50"
                   }`}
                 >
                   {cat}
@@ -236,7 +236,7 @@ export default function CheatsheetsPage() {
             {filteredServices.length === 0 ? (
               <div className="p-12 text-center rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-card)]">
                 <Terminal className="w-8 h-8 mx-auto text-[var(--foreground-muted)] mb-3" />
-                <p className="text-sm font-mono text-[var(--foreground)]">
+                <p className="text-sm text-[var(--foreground)]">
                   No matching cheatsheets found for "{search}".
                 </p>
                 <button
@@ -245,7 +245,7 @@ export default function CheatsheetsPage() {
                     setSelectedCategory("All");
                     setSelectedPhase("all");
                   }}
-                  className="mt-3 text-xs font-mono text-[var(--htb-green)] hover:underline"
+                  className="mt-3 text-xs text-brand hover:underline"
                 >
                   Reset filters
                 </button>
@@ -260,12 +260,12 @@ export default function CheatsheetsPage() {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--surface-border)]">
                     <div className="flex items-center gap-3">
                       {service.port && (
-                        <div className="px-2.5 py-1 rounded-lg bg-[var(--surface-card)] border border-[var(--surface-border)] font-mono font-bold text-xs text-[var(--htb-green)]">
+                        <div className="px-2.5 py-1 rounded-lg bg-[var(--surface-card)] border border-[var(--surface-border)] font-mono font-bold text-xs text-brand">
                           PORT {service.port}
                         </div>
                       )}
                       <div>
-                        <h2 className="text-lg font-bold text-[var(--foreground-bright)] font-mono">
+                        <h2 className="text-lg font-bold text-[var(--foreground-bright)] ">
                           {service.title}
                         </h2>
                         <span className="text-xs font-mono text-[var(--foreground-muted)]">
@@ -297,7 +297,7 @@ export default function CheatsheetsPage() {
 
                         return (
                           <div key={phaseKey} className="space-y-2.5">
-                            <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--htb-green)] flex items-center gap-1.5">
+                            <h3 className="text-xs font-bold uppercase tracking-wider text-brand flex items-center gap-1.5">
                               <ChevronRight className="w-3.5 h-3.5" />
                               <span>{phaseTitle}</span>
                             </h3>
@@ -320,10 +320,10 @@ export default function CheatsheetsPage() {
                                       <button
                                         onClick={() => handleCopy(cmd.command, copyId)}
                                         title="Copy command with Target IP"
-                                        className={`px-2.5 py-1 rounded-md text-[11px] font-mono flex items-center gap-1.5 transition-all ${
+                                        className={`px-2.5 py-1 rounded-md text-[11px] flex items-center gap-1.5 transition-all ${
                                           isCopied
                                             ? "bg-emerald-500 text-white font-bold"
-                                            : "bg-[var(--surface)] border border-[var(--surface-border)] text-[var(--foreground)] hover:text-[var(--htb-green)] hover:border-[var(--htb-green)]"
+                                            : "bg-[var(--surface)] border border-[var(--surface-border)] text-[var(--foreground)] hover:text-brand hover:border-brand"
                                         }`}
                                       >
                                         {isCopied ? (
@@ -370,8 +370,8 @@ export default function CheatsheetsPage() {
         <div className="space-y-6">
           <div className="rounded-2xl border border-[var(--surface-border)] bg-[var(--surface)] p-6 space-y-4 shadow-md">
             <div className="flex items-center gap-2">
-              <Cpu className="w-5 h-5 text-[var(--htb-green)]" />
-              <h2 className="text-lg font-bold text-[var(--foreground-bright)] font-mono">
+              <Cpu className="w-5 h-5 text-brand" />
+              <h2 className="text-lg font-bold text-[var(--foreground-bright)] ">
                 Automated Nmap Port & Exploit Suggestor
               </h2>
             </div>
@@ -384,7 +384,7 @@ export default function CheatsheetsPage() {
               value={nmapInput}
               onChange={(e) => setNmapInput(e.target.value)}
               placeholder={`Example:\nPORT     STATE SERVICE       VERSION\n22/tcp   open  ssh           OpenSSH 8.9p1\n88/tcp   open  kerberos-sec  Microsoft Windows Kerberos\n135/tcp  open  msrpc         Microsoft Windows RPC\n389/tcp  open  ldap          Microsoft Windows Active Directory LDAP\n445/tcp  open  microsoft-ds  Windows Server 2022\n1433/tcp open  ms-sql-s      Microsoft SQL Server 2019`}
-              className="w-full p-3.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-mono text-[var(--foreground-bright)] placeholder:text-[var(--foreground-muted)] focus:outline-none focus:border-[var(--htb-green)]"
+              className="w-full p-3.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-mono text-[var(--foreground-bright)] placeholder:text-[var(--foreground-muted)] focus:outline-none focus:border-brand"
             />
 
             <div className="flex items-center justify-between">
@@ -394,14 +394,14 @@ export default function CheatsheetsPage() {
                     `PORT     STATE SERVICE       VERSION\n88/tcp   open  kerberos-sec  Microsoft Windows Kerberos\n135/tcp  open  msrpc         Microsoft Windows RPC\n389/tcp  open  ldap          Microsoft Windows Active Directory LDAP\n445/tcp  open  microsoft-ds  Windows Server 2022\n1433/tcp open  ms-sql-s      Microsoft SQL Server 2019\n5985/tcp open  wsman         Microsoft HTTPAPI`
                   );
                 }}
-                className="text-xs font-mono text-[var(--htb-green)] hover:underline"
+                className="text-xs text-brand hover:underline"
               >
                 Load Demo Active Directory Nmap Scan
               </button>
               {nmapInput && (
                 <button
                   onClick={() => setNmapInput("")}
-                  className="text-xs font-mono text-[var(--foreground-muted)] hover:text-[var(--foreground-bright)]"
+                  className="text-xs text-[var(--foreground-muted)] hover:text-[var(--foreground-bright)]"
                 >
                   Clear Output
                 </button>
@@ -413,14 +413,14 @@ export default function CheatsheetsPage() {
           {nmapInput.trim() && (
             <div className="space-y-6">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-mono font-bold text-[var(--foreground-bright)]">
+                <h3 className="text-sm font-bold text-[var(--foreground-bright)]">
                   Matched Attack Paths ({detectedServices.length} Services Detected)
                 </h3>
               </div>
 
               {detectedServices.length === 0 ? (
                 <div className="p-8 text-center rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)]">
-                  <p className="text-xs font-mono text-[var(--foreground-muted)]">
+                  <p className="text-xs text-[var(--foreground-muted)]">
                     No standard known ports detected in the pasted output. Ensure output contains lines like "445/tcp open smb".
                   </p>
                 </div>
@@ -432,10 +432,10 @@ export default function CheatsheetsPage() {
                   >
                     <div className="flex items-center justify-between border-b border-[var(--surface-border)] pb-3">
                       <div className="flex items-center gap-2.5">
-                        <span className="px-2 py-0.5 rounded bg-[var(--htb-green)] text-white dark:text-[#0b121e] font-mono font-bold text-xs">
+                        <span className="px-2 py-0.5 rounded bg-brand text-ground font-mono font-bold text-xs">
                           PORT {service.port}
                         </span>
-                        <h4 className="text-base font-bold text-[var(--foreground-bright)] font-mono">
+                        <h4 className="text-base font-bold text-[var(--foreground-bright)] ">
                           {service.title}
                         </h4>
                       </div>
@@ -448,7 +448,7 @@ export default function CheatsheetsPage() {
 
                     {/* Top Recommended Exploitation Commands */}
                     <div className="space-y-2">
-                      <span className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--htb-green)]">
+                      <span className="text-xs font-mono font-bold uppercase tracking-wider text-brand">
                         Recommended Attack Sequence:
                       </span>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -471,7 +471,7 @@ export default function CheatsheetsPage() {
                                 </span>
                                 <button
                                   onClick={() => handleCopy(cmd.command, copyId)}
-                                  className="text-[10px] font-mono text-[var(--htb-green)] hover:underline"
+                                  className="text-[11px] text-brand hover:underline"
                                 >
                                   {isCopied ? "✓ Copied" : "Copy"}
                                 </button>
